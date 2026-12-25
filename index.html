@@ -1,999 +1,979 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1117" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Вебтех — Ветклиника «Лапа» + Git + JS 2–3 (Мобильная IDE)</title>
-  <style>
-    :root {
-      --bg: #0f1117;
-      --card: #161a23;
-      --card-2: #1d2230;
-      --border: #2a3142;
-      --fg: #e6edf3;
-      --muted: #8b949e;
-      --code: #c9d1d9;
-      --primary: #e8643a;
-      --primary-fg: #ffffff;
-      --blue: #4f8cff;
-      --success: #2ea043;
-      --warning: #e3a018;
-      --error: #f85149;
-      --active-bg: rgba(232, 100, 58, 0.14);
-      --inspect-ring: rgba(232, 100, 58, 0.6);
-      --radius: 12px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Вебтех в метро — Все 9 лаб (251-951)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1f2630;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #f97316;
+    --accent-soft: rgba(249, 115, 22, 0.14);
+    --green: #3fb950;
+    --green-soft: rgba(63, 185, 80, 0.16);
+    --red: #f85149;
+    --red-soft: rgba(248, 81, 73, 0.16);
+    --blue: #58a6ff;
+    --blue-soft: rgba(88, 166, 255, 0.14);
+    --yellow: #d29922;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.5;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(13, 17, 23, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px 8px;
+  }
+  .brand-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  .pill-score {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(249,115,22,0.35);
+    white-space: nowrap;
+  }
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 14px 12px 64px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-    html[data-theme="light"] {
-      --bg: #f6f4f1;
-      --card: #ffffff;
-      --card-2: #efeae4;
-      --border: #ddd5cb;
-      --fg: #1f2430;
-      --muted: #5e6674;
-      --code: #1f2430;
-      --primary: #d95328;
-      --primary-fg: #ffffff;
-      --blue: #2563eb;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #dc2626;
-      --active-bg: rgba(217, 83, 40, 0.1);
-      --inspect-ring: rgba(217, 83, 40, 0.5);
-    }
+  h2 { font-size: 20px; margin: 4px 0 10px; line-height: 1.25; }
+  h3 { font-size: 16px; margin: 14px 0 8px; color: #fff; }
+  p { margin: 0 0 10px; color: #d0d7de; }
+  .muted { color: var(--muted); font-size: 13.5px; }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; line-height: 1.45; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+  }
+  .card-accent {
+    border-color: rgba(249, 115, 22, 0.45);
+    background: linear-gradient(180deg, rgba(249,115,22,0.08), var(--surface));
+  }
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+    background: var(--blue-soft); color: var(--blue);
+  }
+  .badge-orange { background: var(--accent-soft); color: var(--accent); }
+  .badge-green { background: var(--green-soft); color: var(--green); }
 
-    .app { max-width: 980px; margin: 0 auto; padding: env(safe-area-inset-top) 10px calc(134px + env(safe-area-inset-bottom)) 10px; }
-    .app.no-dock { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px; background: var(--surface2); color: #ffa657;
+    padding: 1px 5px; border-radius: 5px;
+  }
+  pre {
+    margin: 8px 0; padding: 11px 12px; border-radius: 10px;
+    background: #090d13; border: 1px solid var(--border);
+    overflow-x: auto; font-size: 12.5px; line-height: 1.45;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6edf3;
+  }
+  .k { color: #ff7b72; } .s { color: #a5d6ff; } .c { color: #8b949e; } .f { color: #d2a8ff; }
 
-    .topbar { position: sticky; top: 0; z-index: 30; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
-    .prog-pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-    .prog-bar { width: 46px; height: 6px; border-radius: 99px; background: var(--card-2); overflow: hidden; border: 1px solid var(--border); }
-    .prog-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.25s; }
+  /* Map checklist */
+  .lab-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .lab-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .lab-num {
+    flex: 0 0 28px; height: 28px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;
+  }
+  .lab-title { font-weight: 700; color: #fff; font-size: 14.5px; }
+  .lab-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
-    .icon-btn { background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .icon-btn:active { opacity: 0.75; transform: scale(0.97); }
-    .icon-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  /* Interactive controls */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+    padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--blue); border-color: var(--blue); color: #0b1016; }
 
-    .lab-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
-    .lab-btn { padding: 7px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
-    .lab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  /* Flex / Grid sandbox */
+  .sandbox-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: 10px; background: #fff8f2; color: #1f2430;
+    border: 2px solid #f1e2d6; min-height: 62px; transition: all 0.2s;
+  }
+  .sb-logo { font-weight: 800; background: #fde8df; color: #c94e27; padding: 4px 10px; border-radius: 8px; font-size: 13px; }
+  .sb-item { background: #1f2430; color: #fff; padding: 4px 9px; border-radius: 7px; font-size: 12px; }
+  .sandbox-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding: 10px; border-radius: 10px; background: #fff8f2; border: 2px solid #f1e2d6;
+  }
+  .sg-card {
+    background: #fff; color: #1f2430; border: 1.5px solid #f1e2d6;
+    border-radius: 10px; padding: 10px 8px; text-align: center; font-size: 12.5px; font-weight: 700;
+  }
+  .sg-card span { display: block; color: #e8643a; font-size: 12px; margin-top: 4px; }
 
-    .subtabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 7px; scrollbar-width: none; }
-    .subtabs::-webkit-scrollbar { display: none; }
-    .sub-btn { flex: 0 0 auto; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .sub-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  /* Box model visual */
+  .bm-margin {
+    background: rgba(249,115,22,0.22); border: 1px dashed var(--accent);
+    border-radius: 10px; text-align: center; transition: padding 0.15s;
+  }
+  .bm-border {
+    background: rgba(210,153,34,0.28); border: 4px solid var(--yellow);
+    border-radius: 8px; transition: padding 0.15s;
+  }
+  .bm-content {
+    background: var(--blue-soft); border: 1px solid var(--blue);
+    border-radius: 6px; padding: 10px; font-size: 13px; font-weight: 700; color: #fff;
+  }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; }
-    .card-head { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; flex-wrap: wrap; }
-    .card-body { padding: 10px 12px; }
+  /* Animation live demo */
+  .anim-stage {
+    position: relative; height: 92px; border-radius: 12px; overflow: hidden;
+    background: linear-gradient(180deg, #1d4ed8 0%, #38bdf8 65%, #22c55e 65%);
+    border: 1px solid var(--border); margin: 8px 0;
+  }
+  .anim-cat {
+    position: absolute; bottom: 20px; left: -40px; font-size: 32px;
+    animation: catWalk 4.5s linear infinite;
+  }
+  .anim-ball {
+    position: absolute; bottom: 26px; right: 28px; width: 22px; height: 22px;
+    border-radius: 50%; background: #f97316;
+    animation: ballHop 0.9s cubic-bezier(.28,.84,.42,1) infinite alternate;
+  }
+  .anim-stage.paused * { animation-play-state: paused !important; }
+  @keyframes catWalk { from { transform: translateX(0); } to { transform: translateX(760px); } }
+  @keyframes ballHop { from { transform: translateY(0); } to { transform: translateY(-42px); } }
 
-    .steps-bar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; scrollbar-width: none; }
-    .steps-bar::-webkit-scrollbar { display: none; }
-    .step-pill { flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
-    .step-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .step-pill.done { border-color: var(--success); color: var(--success); }
+  /* Flashcards (Q&A accordion) */
+  .qa-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 8px; overflow: hidden;
+  }
+  .qa-q {
+    width: 100%; text-align: left; background: transparent; border: none;
+    color: var(--text); padding: 12px 14px; font-size: 14px; font-weight: 700;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .qa-q .arrow { color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
+  .qa-card.open .qa-q .arrow { transform: rotate(90deg); color: var(--accent); }
+  .qa-a {
+    display: none; padding: 0 14px 12px; border-top: 1px solid var(--border);
+    font-size: 13.5px; color: #d0d7de; padding-top: 10px;
+  }
+  .qa-card.open .qa-a { display: block; }
 
-    .goal-bar { padding: 7px 12px; background: var(--card-2); border-bottom: 1px solid var(--border); font-size: 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .goal-bar b { color: var(--primary); }
+  /* Search input */
+  .search-box {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); font-size: 14px; margin-bottom: 10px; outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
 
-    /* Editor */
-    .editor-wrap { padding: 8px 6px; font-family: var(--mono); font-size: 13px; line-height: 1.65; overflow-x: auto; cursor: text; user-select: none; -webkit-user-select: none; }
-    .code-row { display: flex; align-items: flex-start; gap: 8px; padding: 2px 6px; border-radius: 6px; white-space: pre; }
-    .code-row.active { background: var(--active-bg); }
-    .code-row.inspected { box-shadow: inset 0 0 0 1px var(--inspect-ring); }
-    .ln-num { width: 20px; flex: 0 0 20px; text-align: right; color: var(--muted); opacity: 0.6; font-size: 11px; padding-top: 2px; }
-    .typed { color: var(--code); font-weight: 600; }
-    .ghost { opacity: 0.34; }
-    .ghost.blind { opacity: 0.06; }
-    .wrong { background: var(--error); color: #fff; border-radius: 3px; padding: 0 2px; }
-    .enter-pill { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--primary); color: #fff; font-family: var(--sans); font-size: 11px; font-weight: 600; }
-    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
-    .caret { display: inline-block; width: 2px; height: 1.15em; vertical-align: text-bottom; background: var(--primary); animation: blink 1s infinite; margin-right: -1px; }
+  /* Live DOM table for JS3 */
+  table.demo-tbl {
+    width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px;
+  }
+  table.demo-tbl th, table.demo-tbl td {
+    border: 1px solid var(--border); padding: 7px 8px; text-align: left;
+  }
+  table.demo-tbl th { background: var(--surface2); color: #fff; }
+  table.demo-tbl tr:nth-child(even) { background: rgba(255,255,255,0.02); }
 
-    #mobileInput { position: fixed; top: -100px; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; border: 0; padding: 0; }
-    .toast { display: none; background: var(--warning); color: #111; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; justify-content: space-between; align-items: center; }
-    .toast.show { display: flex; }
-
-    .tutor-code { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; overflow-x: auto; white-space: pre; margin-bottom: 8px; color: var(--code); }
-    .tutor-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    .tutor-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
-    .tutor-box h3 { margin: 0 0 4px 0; font-size: 12px; font-weight: 700; }
-    .tutor-box p { margin: 0; font-size: 13px; line-height: 1.45; }
-    .c-primary { color: var(--primary); }
-    .c-blue { color: var(--blue); }
-    .c-success { color: var(--success); }
-    .c-warning { color: var(--warning); }
-    .c-error { color: var(--error); }
-
-    pre.console { margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--code); overflow-x: auto; white-space: pre-wrap; background: var(--bg); }
-
-    /* Fixed Dock */
-    .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--card); border-top: 1px solid var(--border); padding: 7px 10px calc(8px + env(safe-area-inset-bottom)) 10px; box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25); }
-    .dock-inner { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
-    .sym-row { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
-    .sym-row::-webkit-scrollbar { display: none; }
-    .sym-btn { flex: 0 0 auto; min-width: 36px; height: 32px; border-radius: 7px; border: 1px solid var(--border); background: var(--card-2); color: var(--fg); font-family: var(--mono); font-size: 14px; font-weight: 700; cursor: pointer; }
-    .sym-btn:active { background: var(--primary); color: #fff; }
-    .action-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 6px; }
-    .dock-btn { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--fg); font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
-    .dock-btn:active { opacity: 0.8; transform: scale(0.98); }
-    .dock-btn.main { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .dock-btn.done { background: var(--success); border-color: var(--success); color: #fff; }
-
-    /* Live Lapa Preview Sandbox */
-    .lapa-frame { border-radius: 10px; border: 1px solid var(--border); overflow: hidden; transition: max-width 0.25s; margin: 0 auto; }
-    .lapa-site { background: #fff8f2; color: #1f2430; font-family: Georgia, serif; padding-bottom: 14px; }
-    .lapa-site.print-mode { background: #ffffff !important; color: #000000 !important; font-family: "Times New Roman", serif; }
-    .lapa-header { background: #fff; border-bottom: 2px solid #f1e2d6; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .lapa-logo { font-size: 20px; font-weight: 700; color: #e8643a; text-decoration: none; }
-    .lapa-nav { display: flex; gap: 14px; font-family: var(--sans); font-size: 13px; }
-    .lapa-nav a { color: #1f2430; text-decoration: none; font-weight: 600; }
-    .lapa-hero { text-align: center; padding: 24px 14px; }
-    .lapa-hero h2 { margin: 0 0 6px; font-size: 28px; line-height: 1.15; }
-    .lapa-hero p { margin: 0 0 14px; font-family: var(--sans); color: #555; font-size: 14px; }
-    .lapa-cta { display: inline-block; padding: 10px 22px; background: #e8643a; color: #fff; border-radius: 12px; font-family: var(--sans); font-size: 13px; font-weight: 700; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; animation: lapaPulse 2.4s infinite; }
-    .lapa-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(232,100,58,0.35); }
-    @keyframes lapaPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,100,58,0.45); } 50% { box-shadow: 0 0 0 8px rgba(232,100,58,0); } }
-    .lapa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 14px 14px; font-family: var(--sans); }
-    .lapa-card { background: #fff; border: 1px solid #f1e2d6; border-radius: 10px; padding: 10px; transition: transform 0.2s; }
-    .lapa-card:hover { transform: translateY(-3px); }
-    .lapa-card b { display: block; font-size: 13px; margin-bottom: 4px; }
-    .lapa-card span { color: #e8643a; font-weight: 700; font-size: 13px; }
-    .lapa-footer { padding: 10px 14px; border-top: 1px solid #f1e2d6; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-family: var(--sans); font-size: 12px; color: #555; }
-    .lapa-site.mobile-mode .lapa-grid { grid-template-columns: 1fr; }
-    .lapa-site.mobile-mode .lapa-header { flex-direction: column; align-items: flex-start; }
-    .lapa-site.print-mode .lapa-nav, .lapa-site.print-mode .lapa-cta { display: none !important; }
-    .lapa-site.print-mode .lapa-card { border: 1px solid #000; }
-    .lapa-site.print-mode .lapa-footer::after { content: " (Версия для печати @media print: навигация и кнопки скрыты)"; font-style: italic; }
-
-    /* Git Accordion */
-    .git-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
-    .git-head { width: 100%; background: transparent; border: 0; color: var(--fg); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; cursor: pointer; font-family: var(--mono); font-size: 12px; font-weight: 700; }
-    .git-body { padding: 0 12px 10px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 8px; }
-    .git-body b { color: var(--fg); }
-
-    /* Bootstrap-like preview table for JS3 */
-    table.bs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    table.bs-table th, table.bs-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
-    table.bs-table th { background: var(--card-2); }
-    table.bs-table tbody tr:nth-child(odd) { background: rgba(128,128,128,0.06); }
-
-    /* Quiz */
-    .quiz-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .quiz-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--card-2); color: var(--primary); margin-bottom: 6px; }
-    .quiz-q { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
-    .quiz-opt { display: block; width: 100%; text-align: left; padding: 10px 11px; margin-bottom: 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13px; cursor: pointer; }
-    .quiz-opt.correct { background: var(--success); border-color: var(--success); color: #fff; font-weight: 700; }
-    .quiz-opt.wrong { background: var(--error); border-color: var(--error); color: #fff; }
-    .quiz-opt.dim { opacity: 0.5; }
-    .quiz-exp { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--card-2); font-size: 12px; line-height: 1.45; }
-
-    .hidden { display: none !important; }
-    @media (min-width: 820px) {
-      .ide-split { display: grid; grid-template-columns: 7fr 5fr; gap: 12px; align-items: start; }
-      .app { padding-bottom: 118px; }
-    }
-  </style>
+  /* Quiz styles */
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+  }
+  .q-text { font-weight: 700; font-size: 15px; color: #fff; margin: 4px 0 10px; }
+  .opt-btn {
+    display: block; width: 100%; text-align: left; margin-bottom: 7px;
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text); font-size: 13.5px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--blue); }
+  .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #fff; font-weight: 700; }
+  .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #ffb4ae; }
+  .opt-btn:disabled { cursor: default; }
+  .q-exp {
+    display: none; margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+    background: #0d1520; border: 1px solid var(--border); font-size: 13px; color: #c9d1d9;
+  }
+  .q-exp.show { display: block; }
+  .primary-btn {
+    border: none; background: var(--accent); color: #fff; font-weight: 700;
+    padding: 9px 14px; border-radius: 10px; font-size: 13.5px; cursor: pointer;
+  }
+</style>
 </head>
 <body>
-  <input id="mobileInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="Ввод кода" />
 
-  <div id="appWrap" class="app">
-    <header class="topbar">
-      <div class="topbar-row">
-        <div class="brand">
-          <h1>🐾 Вебтех «Лапа» + JS</h1>
-          <div class="prog-pill">
-            <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
-            <span id="progText">0%</span>
-          </div>
-        </div>
-        <div class="btn-group">
-          <button id="blindBtn" class="icon-btn">👁 Подсказка</button>
-          <button id="themeBtn" class="icon-btn">☀️</button>
-        </div>
-      </div>
+<div class="topbar">
+  <div class="brand-row">
+    <div class="brand">🐾 Вебтех в метро <span class="muted" style="font-weight:600;font-size:12px;">251-951</span></div>
+    <div class="pill-score" id="globalScore">Тест: 0 / 0</div>
+  </div>
+  <div class="tabs" id="tabBar">
+    <button class="tab-btn active" data-tab="map">🗺 План</button>
+    <button class="tab-btn" data-tab="htmlcss">1. HTML+CSS</button>
+    <button class="tab-btn" data-tab="flexgrid">2. Flex+Grid</button>
+    <button class="tab-btn" data-tab="anim">3–4. Аним+Адаптив</button>
+    <button class="tab-btn" data-tab="boot">5. Bootstrap</button>
+    <button class="tab-btn" data-tab="git">6. Git (19)</button>
+    <button class="tab-btn" data-tab="js2">7–8. JS 1–2</button>
+    <button class="tab-btn" data-tab="js3">9. JS 3 (DOM)</button>
+    <button class="tab-btn" data-tab="quiz">🎲 Тест (30)</button>
+  </div>
+</div>
 
+<div class="wrap">
+
+  <!-- ==================== 0. ПЛАН И КАРТА ФАЙЛОВ ==================== -->
+  <section class="panel active" id="tab-map">
+    <div class="card card-accent">
+      <span class="badge badge-orange">Сегодня 9:30 (Даньшина / Приходько)</span>
+      <h2>Что у тебя уже лежит на Маке в <code>polytech/</code></h2>
+      <p>Все проекты уже собраны и проверены. По дороге в метро пролистай вкладки сверху + пробеги <b>🎲 Тест (30)</b> (варианты честно перемешиваются каждый раз!).</p>
+    </div>
+
+    <div class="card">
       <div class="lab-row">
-        <button class="lab-btn active" data-lab="lapa">🐾 Лапа</button>
-        <button class="lab-btn" data-lab="js2">JS 2</button>
-        <button class="lab-btn" data-lab="js3">JS 3</button>
-        <button class="lab-btn" data-lab="git">Git</button>
-        <button class="lab-btn" data-lab="quiz">🎓 Тест</button>
-      </div>
-
-      <nav id="subtabs" class="subtabs"></nav>
-    </header>
-
-    <div id="layoutToast" class="toast">
-      <span>⌨️ Переключи клавиатуру на EN (английскую)!</span>
-      <button class="icon-btn" onclick="document.getElementById('layoutToast').classList.remove('show')">Ок</button>
-    </div>
-
-    <!-- ==================== GHOST-TEXT IDE ==================== -->
-    <main id="ideView">
-      <div class="card">
-        <div id="stepsBar" class="steps-bar"></div>
-        <div class="goal-bar">
-          <div><b>Шаг:</b> <span id="goalText"></span></div>
-          <button id="skipStepBtn" class="icon-btn" style="padding:3px 8px;font-size:11px;">Пропустить</button>
-        </div>
-      </div>
-
-      <div class="ide-split">
+        <div class="lab-num">1</div>
         <div>
-          <div class="card">
-            <div class="card-head">
-              <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:700;">
-                <span id="fileNameLabel">index.html</span>
-                <span id="mistakeLabel" class="c-error" style="font-family:var(--sans);font-weight:600;"></span>
-              </div>
-              <div class="btn-group">
-                <button id="resetStepBtn" class="icon-btn" style="padding:4px 8px;">↺</button>
-                <button id="copyBtn" class="icon-btn" style="padding:4px 8px;">📋 Код</button>
-              </div>
-            </div>
-            <div id="editorSurface" class="editor-wrap" tabindex="0"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <span style="font-family:var(--mono);font-weight:700;">Проверка / Консоль</span>
-              <button id="runBtn" class="icon-btn primary" style="padding:4px 10px;">▶ Запустить</button>
-            </div>
-            <pre id="consoleOut" class="console">Жми «▶ Запустить», чтобы увидеть результат кода.</pre>
-          </div>
+          <div class="lab-title">HTML + CSS — «Ветклиника Лапа»</div>
+          <div class="lab-sub">Папка <code>osnovi vebteh/</code> → <code>index.html</code>, <code>form.html</code>, <code>css/normalize.css</code>, <code>css/style.css</code> + фотки Масика в <code>images/</code>.</div>
         </div>
-
+      </div>
+      <div class="lab-row">
+        <div class="lab-num">2</div>
         <div>
-          <div class="card">
-            <div class="card-head">
-              <span style="font-weight:700;">Разбор строки (тапни любую выше)</span>
-              <span id="tutorLineTag" style="font-family:var(--mono);color:var(--muted);">1 / 1</span>
-            </div>
-            <div class="card-body">
-              <div id="tutorCode" class="tutor-code"></div>
-              <div class="tutor-grid">
-                <div class="tutor-box">
-                  <h3 class="c-primary">🔧 Синтаксис и механика</h3>
-                  <p id="tutorSyntax"></p>
-                </div>
-                <div class="tutor-box">
-                  <h3 class="c-success">🧠 Зачем это в лабе</h3>
-                  <p id="tutorTheory"></p>
-                </div>
-                <div class="tutor-box">
-                  <h3 class="c-warning">🎓 Вопрос Даньшиной / Приходько</h3>
-                  <p id="tutorDefense"></p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><span style="font-weight:700;">⚡ Главное по этому модулю</span></div>
-            <div id="cheatBox" class="card-body" style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
-          </div>
+          <div class="lab-title">Flexbox + CSS Grid</div>
+          <div class="lab-sub">В той же <code>osnovi vebteh/</code>: шапка, hero и подвал на <code>display: flex</code>; карточки услуг и блок «О клинике» на <code>display: grid</code>.</div>
         </div>
       </div>
-    </main>
-
-    <!-- ==================== LIVE PREVIEW: ВЕТКЛИНИКА ЛАПА ==================== -->
-    <section id="lapaPreviewView" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <span style="font-weight:700;">Живой макет «Ветклиника Лапа» (ЛР 1–4)</span>
-          <div class="btn-group">
-            <button class="icon-btn primary lapa-mode-btn" data-m="desktop">💻 Десктоп</button>
-            <button class="icon-btn lapa-mode-btn" data-m="mobile">📱 Мобилка</button>
-            <button class="icon-btn lapa-mode-btn" data-m="print">🖨 @media print</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="btn-group" style="margin-bottom:10px;font-size:12px;">
-            <span style="color:var(--muted);">Flexbox шапки:</span>
-            <button class="icon-btn flex-btn primary" data-jc="space-between">space-between</button>
-            <button class="icon-btn flex-btn" data-jc="center">center</button>
-            <button class="icon-btn flex-btn" data-jc="flex-start">flex-start</button>
-          </div>
-
-          <div id="lapaFrame" class="lapa-frame">
-            <div id="lapaSite" class="lapa-site">
-              <div id="lapaHeader" class="lapa-header">
-                <a href="javascript:void(0)" class="lapa-logo">🐾 Лапа</a>
-                <nav class="lapa-nav">
-                  <a href="javascript:void(0)">Услуги</a>
-                  <a href="javascript:void(0)">Контакты</a>
-                  <a href="javascript:void(0)">Запись</a>
-                </nav>
-              </div>
-              <div class="lapa-hero">
-                <h2>Ветклиника «Лапа»</h2>
-                <p>Лечим ваших домашних питомцев с заботой и без стресса!</p>
-                <a href="javascript:void(0)" class="lapa-cta">Записаться на приём</a>
-              </div>
-              <div class="lapa-grid">
-                <div class="lapa-card"><b>Осмотр у терапевта</b><span>1 500 ₽</span></div>
-                <div class="lapa-card"><b>Вакцинация</b><span>2 000 ₽</span></div>
-                <div class="lapa-card"><b>УЗИ диагностика</b><span>2 500 ₽</span></div>
-              </div>
-              <div class="lapa-footer">
-                <span>📞 +7 965 150-49-27</span>
-                <span>✉️ lapavet@gmail.com</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="tutor-box" style="margin-top:10px;">
-            <h3 class="c-primary">💡 Что ты закрываешь этим сайтом (сразу 4 лабы!)</h3>
-            <p style="font-size:12px;">
-              1) <b>HTML+CSS:</b> семантика (<code>header/nav/main/section/footer</code>), порядок <code>normalize.css</code> → <code>style.css</code>, <code>form.html</code>.<br/>
-              2) <b>Flexbox & Grid:</b> шапка на <code>display: flex</code>, 3 карточки услуг на <code>display: grid; grid-template-columns: repeat(3, 1fr)</code>.<br/>
-              3) <b>CSS-анимация:</b> <code>@keyframes lapaPulse</code> на кнопке + <code>transition: transform</code> на карточках.<br/>
-              4) <b>Адаптив + Print:</b> <code>@media (max-width: 768px)</code> перестраивает Grid в 1 колонку, а <code>@media print</code> убирает меню, кнопки и цветной фон!
-            </p>
-          </div>
+      <div class="lab-row">
+        <div class="lab-num">3</div>
+        <div>
+          <div class="lab-title">CSS-анимации</div>
+          <div class="lab-sub">В «Лапе» (<code>@keyframes fadeInUp / badgePulse / gentleFloat</code>) + отдельная живая сцена <code>CSS_Animation_Lab/index.html</code> (кот, мячик, облака, пауза по hover).</div>
         </div>
       </div>
-    </section>
-
-    <!-- ==================== LIVE PREVIEW: JS 3 STUDENTLIST ==================== -->
-    <section id="js3PreviewView" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <span style="font-weight:700;">ЛР JS №3 — «Список студентов» (DOM + Bootstrap)</span>
-          <button id="addStudentBtn" class="icon-btn primary">+ Добавить студента</button>
-        </div>
-        <div class="card-body">
-          <div style="overflow-x:auto;">
-            <table class="bs-table">
-              <thead><tr><th>№</th><th>Студент</th><th>Возраст</th><th>Курс</th><th>Средний</th><th>Оценки</th></tr></thead>
-              <tbody id="studentsTableBody"></tbody>
-            </table>
-          </div>
-          <div class="tutor-box" style="margin-top:10px;">
-            <h3 class="c-success">💡 Как это работает под капотом (ответ на защите)</h3>
-            <p style="font-size:12px;">
-              JavaScript находит <code>&lt;tbody id="studentsTableBody"&gt;</code> через <code>document.getElementById()</code>, очищает <code>innerHTML = ""</code>, перебирает массив объектов <code>students</code> через <code>forEach()</code>, склеивает оценки методом <code>student.grades.join(", ")</code> и дописывает HTML-строки <code>&lt;tr&gt;</code> в DOM!
-            </p>
-          </div>
+      <div class="lab-row">
+        <div class="lab-num">4</div>
+        <div>
+          <div class="lab-title">Адаптив + версия для печати</div>
+          <div class="lab-sub">В <code>osnovi vebteh/css/style.css</code>: <code>@media (max-width: 900px)</code>, <code>@media (max-width: 768px)</code> и <code>@media print</code> (проверяется через <code>Cmd+P</code>).</div>
         </div>
       </div>
-    </section>
-
-    <!-- ==================== GIT 19 COMMANDS CHEAT ==================== -->
-    <section id="gitView" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <span style="font-weight:700;">Продвинутый Git — все 19 пунктов из твоей PDF</span>
-          <span style="font-size:11px;color:var(--muted);">Тапни команду для разбора</span>
+      <div class="lab-row">
+        <div class="lab-num">5</div>
+        <div>
+          <div class="lab-title">Шаблон Bootstrap 5</div>
+          <div class="lab-sub">Папка <code>Bootstrap_Lab/index.html</code> — Navbar, Hero, карточки <code>col-md-4</code>, прайс-таблица, Accordion FAQ и модальное окно записи.</div>
         </div>
-        <div id="gitList" class="card-body"></div>
       </div>
-    </section>
-
-    <!-- ==================== DEFENSE BLITZ QUIZ ==================== -->
-    <section id="quizView" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <span style="font-weight:700;">Блиц-защита Вебтех (16 вопросов — 5 из 10 б. в JS!)</span>
-          <div class="btn-group">
-            <span id="qScore" style="font-family:var(--mono);font-weight:700;color:var(--success);">0 / 16</span>
-            <button id="qReset" class="icon-btn" style="padding:3px 8px;">↺</button>
-          </div>
+      <div class="lab-row">
+        <div class="lab-num">6</div>
+        <div>
+          <div class="lab-title">Продвинутый Git (19 пунктов)</div>
+          <div class="lab-sub">Все 19 команд разобраны простым языком во вкладке <b>6. Git (19)</b>.</div>
         </div>
-        <div id="quizList" class="card-body"></div>
       </div>
-    </section>
-  </div>
-
-  <!-- FIXED MOBILE THUMB DOCK -->
-  <div id="thumbDock" class="dock">
-    <div class="dock-inner">
-      <div id="symRow" class="sym-row"></div>
-      <div class="action-row">
-        <button id="kbdBtn" class="dock-btn" title="Клавиатура">⌨️</button>
-        <button id="bsBtn" class="dock-btn" title="Стереть">⌫</button>
-        <button id="wordBtn" class="dock-btn main">⚡ Слово</button>
-        <button id="enterBtn" class="dock-btn">↵ Enter</button>
+      <div class="lab-row">
+        <div class="lab-num">7</div>
+        <div>
+          <div class="lab-title">JS 1 (Основы)</div>
+          <div class="lab-sub"><code>osnovi vebteh/css/lek.js</code> — переменные, <code>if/else</code>, циклы <code>for</code> и <code>while</code>.</div>
+        </div>
+      </div>
+      <div class="lab-row">
+        <div class="lab-num">8</div>
+        <div>
+          <div class="lab-title">JS 2 (Функции, массивы, объекты) — 5 из 10 б. за вопросы!</div>
+          <div class="lab-sub">Папка <code>JavaScript_Lab_2/</code> → <code>node main.js</code> и <code>node students.js</code> (сделаны все задания + 5 доп. пунктов 7.5!). Все 19 вопросов во вкладке <b>7–8. JS 1–2</b>.</div>
+        </div>
+      </div>
+      <div class="lab-row">
+        <div class="lab-num">9</div>
+        <div>
+          <div class="lab-title">JS 3 («Список студентов» + DOM + Bootstrap) — 5 из 10 б. за вопросы!</div>
+          <div class="lab-sub">Папка <code>StudentList/</code> → <code>index.html</code> + <code>app.js</code>. Открывать в браузере (не через <code>node</code>!). Все 10 вопросов + живая таблица во вкладке <b>9. JS 3 (DOM)</b>.</div>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <script>
-    const LAB_SUBTABS = {
-      lapa: [
-        { id: 'lapa_html', label: '1. HTML + form.html', type: 'ide' },
-        { id: 'lapa_css', label: '2. Flex/Grid/Print', type: 'ide' },
-        { id: 'lapa_prev', label: '👁 Живая Лапа', type: 'lapaPrev' }
-      ],
-      js2: [
-        { id: 'js2_core', label: '1. Функции и массивы', type: 'ide' },
-        { id: 'js2_obj', label: '2. Объекты + Учёт', type: 'ide' }
-      ],
-      js3: [
-        { id: 'js3_dom', label: '1. app.js + DOM', type: 'ide' },
-        { id: 'js3_prev', label: '👁 Живая таблица', type: 'js3Prev' }
-      ],
-      git: [
-        { id: 'git_all', label: 'Все 19 команд из PDF', type: 'git' }
-      ],
-      quiz: [
-        { id: 'q_all', label: 'Все (16)', type: 'quiz', filter: 'all' },
-        { id: 'q_css', label: 'HTML/CSS (5)', type: 'quiz', filter: 'css' },
-        { id: 'q_git', label: 'Git (3)', type: 'quiz', filter: 'git' },
-        { id: 'q_js', label: 'JS 2–3 (8)', type: 'quiz', filter: 'js' }
-      ]
-    };
+  <!-- ==================== 1. HTML + CSS ==================== -->
+  <section class="panel" id="tab-htmlcss">
+    <h2>ЛР 1: HTML + основы CSS («Лапа»)</h2>
 
-    const MODULES = {
-      lapa_html: {
-        fileName: 'index.html + form.html',
-        cheat: [
-          '• <b>Порядок CSS:</b> <code>normalize.css</code> ВСЕГДА подключается <b>выше</b> <code>style.css</code>, иначе он перебьёт твой <code>h1 { font-size: 48px }</code>!',
-          '• <b>Семантика HTML5:</b> <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code> — вместо кучи безликих <code>&lt;div&gt;</code>.',
-          '• <b>&lt;title&gt;</b> виден во вкладке браузера (не на самой странице), а <code>&lt;h1&gt;</code> — главный заголовок на странице.',
-          '• <b>Форма (form.html):</b> <code>&lt;label for="pet"&gt;</code> связывается с <code>&lt;input id="pet"&gt;</code>, <code>required</code> запрещает пустую отправку.'
-        ],
-        steps: [
-          {
-            title: '1. Фикс head + Карточки', goal: 'Ставим normalize.css ПЕРВЫМ и переделываем список услуг в карточки под Grid.',
-            lines: [
-              { code: '<link rel="stylesheet" href="css/normalize.css">', syntax: 'Тег <link> подключает внешний CSS. normalize.css выравнивает стандартные стили всех браузеров (Chrome, Safari, Firefox).', theory: 'ОБЯЗАТЕЛЬНО идёт ПЕРВЫМ! В твоём исходном файле он стоял ниже style.css и ломал твой h1 (48px → 40px).', defense: 'Зачем normalize.css и почему он первый? — Сбрасывает/выравнивает базовые стили браузера до применения наших правил.' },
-              { code: '<link rel="stylesheet" href="css/style.css">', syntax: 'Твой файл стилей стоит ВТОРЫМ — по каскаду CSS более поздние правила перекрывают ранние.', theory: 'Принцип каскада (Cascading): при равной специфичности побеждает правило, написанное ниже.', defense: 'Что означает буква C в CSS? — Cascading (каскадные таблицы стилей).' },
-              { code: '<section id="services" class="services">', syntax: 'id="services" нужен для якорной ссылки <a href="#services">, а class="services" — для стилизации в CSS.', theory: 'Хорошая практика: id для якорей/JS, class — для CSS (классы можно переиспользовать).', defense: 'Чем id отличается от class? — id уникален на странице (1 раз), class можно вешать на сколько угодно элементов.' },
-              { code: '  <h2>Услуги</h2>', syntax: 'Заголовок 2-го уровня. На странице должен быть один <h1>, а разделы размечаются <h2>.', theory: 'Правильная иерархия заголовков важна для SEO и скринридеров.', defense: 'Сколько <h1> должно быть на странице? — По стандарту один главный <h1>.' },
-              { code: '  <div class="services-grid">', syntax: 'Контейнер-обёртка, которому в CSS дадим display: grid для раскладки карточек в 3 колонки.', theory: 'Заменяет простой <ul> на красивую адаптивную сетку для ЛР2 (Flexbox & Grid).', defense: 'Когда нужен <div>? — Когда нужен чисто оформительский контейнер без своего семантического смысла.' },
-              { code: '    <article class="service-card">', syntax: '<article> — семантический тег для самостоятельной карточки (товара, новости, услуги).', theory: 'Каждая карточка услуги будет отдельной ячейкой CSS Grid.', defense: 'Чем <article> отличается от <section>? — <article> самодостаточен (карточка), <section> — тематический раздел.' },
-              { code: '      <h3>Осмотр у терапевта</h3>', syntax: 'Заголовок 3-го уровня внутри карточки.', theory: 'Строгая вложенность h1 → h2 → h3.', defense: 'Соблюдение иерархии.' },
-              { code: '      <p class="price">1 500 &#8381;</p>', syntax: '&#8381; — HTML-сущность знака рубля ₽ (как &laquo; « и &raquo; » в твоём h1).', theory: 'Спецсимволы корректно отображаются в любой кодировке.', defense: 'Что такое &laquo; и &#8381;? — HTML-сущности (entities) для спецсимволов.' },
-              { code: '    </article>', syntax: 'Закрываем карточку (такие же делаем для Вакцинации и УЗИ).', theory: 'Три карточки идеально встанут в 3 колонки на десктопе и в 1 колонку на телефоне!', defense: 'Готово для Grid.' },
-              { code: '  </div>', syntax: 'Закрываем контейнер сетки.', theory: 'Переходим к странице записи form.html!', defense: 'Закрывающий тег.' }
-            ]
-          },
-          {
-            title: '2. Страница form.html', goal: 'Создаём форму записи, на которую ведут кнопки «Запись» и «Записаться на приём».',
-            lines: [
-              { code: '<form class="booking-form" action="#" method="post">', syntax: '<form> собирает данные пользователя. action — куда отправить, method="post" — скрытая передача в теле запроса (а не в URL как get).', theory: 'В твоём index.html уже есть <a href="form.html">, но самого файла не было — закрываем этот хвост!', defense: 'Чем GET отличается от POST? — GET передаёт параметры в адресной строке URL, POST — в теле HTTP-запроса.' },
-              { code: '  <label for="petName">Кличка питомца</label>', syntax: 'Атрибут for="petName" связывает подпись с полем id="petName" — при клике по тексту курсор сам прыгнет в поле!', theory: 'Обязательно для доступности (a11y) и удобства на мобильном.', defense: 'Зачем нужен атрибут for в <label>? — Связывает подпись с конкретным <input> по его id.' },
-              { code: '  <input id="petName" name="pet" type="text" required>', syntax: 'name — ключ при отправке формы, type="text" — текстовое поле, required — встроенная HTML5-валидация (не даст отправить пустым).', theory: 'Одиночный (самозакрывающийся) тег, закрывающего </input> не существует.', defense: 'Зачем атрибут name у input? — Без name браузер не включит значение этого поля при отправке формы.' },
-              { code: '  <label for="service">Услуга</label>', syntax: 'Подпись для выпадающего списка.', theory: 'Пользователь выбирает услугу из списка клиники.', defense: 'Связка label + select.' },
-              { code: '  <select id="service" name="service">', syntax: 'Выпадающий список с вариантами <option>.', theory: 'Удобнее текстового ввода — исключает опечатки.', defense: 'Тег списка выбора.' },
-              { code: '    <option value="exam">Осмотр — 1 500 ₽</option>', syntax: 'value — значение, которое уйдёт на сервер, а текст между тегами видит пользователь.', theory: 'Добавляем также option для Вакцинации и УЗИ.', defense: 'Разница между value и текстом option.' },
-              { code: '  </select>', syntax: 'Закрываем список.', theory: 'Добавляем кнопку отправки.', defense: 'Закрывающий тег.' },
-              { code: '  <button type="submit" class="button">Отправить заявку</button>', syntax: 'type="submit" отправляет форму (и запускает проверку required). Вешаем твой класс .button!', theory: 'Переиспользование стилей: одна кнопка .button работает и на <a>, и на <button>.', defense: 'Зачем указывать type="submit"? — Явно задаёт действие кнопки (бывают также button и reset).' },
-              { code: '</form>', syntax: 'Конец формы.', theory: 'Теперь переходим к CSS: Flexbox, Grid, анимации, адаптиву и @media print!', defense: 'Готово!' }
-            ]
-          }
-        ]
-      },
+    <div class="card">
+      <span class="badge">База HTML5</span>
+      <h3>Что обязательно спросят по структуре</h3>
+      <p>• <code>&lt;!DOCTYPE html&gt;</code> — говорит браузеру: «это современный HTML5, не включай старый кривой режим».</p>
+      <p>• <code>&lt;head&gt;</code> — невидимые настройки (кодировка <code>UTF-8</code>, <code>viewport</code> для мобилок, <code>&lt;title&gt;</code> во вкладке, стили). <code>&lt;body&gt;</code> — всё видимое.</p>
+      <p>• <b>Семантические теги:</b> <code>&lt;header&gt;</code> (шапка), <code>&lt;nav&gt;</code> (меню), <code>&lt;main&gt;</code> (главное содержимое, 1 на страницу), <code>&lt;section&gt;</code> (раздел), <code>&lt;article&gt;</code> (самостоятельная карточка), <code>&lt;footer&gt;</code> (подвал).</p>
+      <p>• <b>Почему <code>normalize.css</code> подключаем ПЕРВЫМ, а <code>style.css</code> ВТОРЫМ?</b> CSS читается сверху вниз: сначала <code>normalize.css</code> выравнивает стандартные стили браузеров, потом твой <code>style.css</code> их переопределяет. Если поменять местами — <code>normalize.css</code> затрёт часть твоих стилей!</p>
+    </div>
 
-      lapa_css: {
-        fileName: 'css/style.css (ЛР 2–4)',
-        cheat: [
-          '• <b>Flexbox (1D — одна ось):</b> идеален для шапки <code>.header</code> и меню <code>.nav</code> (<code>justify-content: space-between; align-items: center</code>).',
-          '• <b>CSS Grid (2D — строки и колонки):</b> идеален для сетки карточек <code>grid-template-columns: repeat(3, 1fr)</code>.',
-          '• <b>Анимация:</b> <code>transition</code> для плавного hover, <code>@keyframes</code> для зацикленной анимации.',
-          '• <b>Адаптив + Print:</b> <code>@media (max-width: 768px)</code> (мобилка) и <code>@media print</code> (скрываем меню/кнопки, чёрный текст на белом фоне).'
-        ],
-        steps: [
-          {
-            title: '1. Flexbox + Grid (ЛР 2)', goal: 'Ставим логотип и меню в одну строку на Flex, а услуги — в 3 колонки на Grid.',
-            lines: [
-              { code: '.header {', syntax: 'Селектор по классу (точка впереди) — сильнее простого тега header.', theory: 'Делаем шапку flex-контейнером, чтобы логотип ушёл влево, а меню — вправо.', defense: 'Какая специфичность у .header vs header? — Класс (0,1,0) сильнее тега (0,0,1).' },
-              { code: '  display: flex;', syntax: 'Включает Flexbox: прямые дети (.logo и .nav) выстраиваются в горизонтальную строку (главная ось row).', theory: 'Flexbox — одномерная раскладка (строка ИЛИ столбец).', defense: 'Когда брать Flexbox, а когда Grid? — Flex для одной оси (меню, кнопки), Grid для двумерных сеток (карточки, макет).' },
-              { code: '  justify-content: space-between;', syntax: 'Разводит элементы по краям главной оси (горизонтали): логотип слева, меню справа.', theory: 'Отлично видно в песочнице во вкладке «👁 Живая Лапа»!', defense: 'Что выравнивает justify-content vs align-items? — justify-content вдоль главной оси, align-items поперёк.' },
-              { code: '  align-items: center;', syntax: 'Выравнивает логотип и ссылки ровно по центру по вертикали (поперечной оси).', theory: 'Шапка выглядит аккуратно, ничего не «прыгает» по высоте.', defense: 'Выравнивание по поперечной оси.' },
-              { code: '  padding: 16px 24px;', syntax: 'Внутренние отступы: 16px сверху/снизу, 24px слева/справа.', theory: 'В блочной модели: content → padding → border → margin.', defense: 'Чем padding отличается от margin? — padding внутри рамки (красится фоном), margin снаружи (отталкивает соседей).' },
-              { code: '}', syntax: 'Конец .header.', theory: 'Теперь настроим меню .nav и сетку услуг.', defense: 'Закрывающая скобка.' },
-              { code: '.nav { display: flex; gap: 20px; }', syntax: 'gap: 20px задаёт ровный промежуток ТОЛЬКО между ссылками, без лишнего отступа справа у последней!', theory: 'Современный стандарт вместо костылей с margin-right и :last-child.', defense: 'Почему gap лучше margin-right? — Не создаёт лишнего внешнего отступа у последнего элемента.' },
-              { code: '.services-grid {', syntax: 'Контейнер карточек услуг.', theory: 'Включаем CSS Grid (ЛР2).', defense: 'Селектор класса.' },
-              { code: '  display: grid;', syntax: 'Включает двумерную сетку CSS Grid.', theory: 'Позволяет задавать колонки и строки в 1 строчку.', defense: 'Основа Grid.' },
-              { code: '  grid-template-columns: repeat(3, 1fr);', syntax: 'repeat(3, 1fr) создаёт 3 равные колонки. 1fr (fraction) = 1 доля свободного пространства!', theory: 'В отличие от процентов (33.3%), fr сам учитывает gap и никогда не вызывает горизонтальный скролл.', defense: 'Что такое единица 1fr? — Одна гибкая доля оставшегося свободного пространства сетки.' },
-              { code: '  gap: 20px;', syntax: 'Отступ 20px между всеми карточками по горизонтали и вертикали.', theory: 'Чистый визуальный ритм.', defense: 'Зазор в Grid.' },
-              { code: '}', syntax: 'Конец .services-grid.', theory: 'ЛР2 готова! Теперь анимация, адаптив и @media print (ЛР 3–4)!', defense: 'Шаг 2.' }
-            ]
-          },
-          {
-            title: '2. Анимация + Адаптив + Print', goal: 'Плавный hover, @keyframes, мобилка ≤768px и стили печати @media print.',
-            lines: [
-              { code: '.button { transition: transform 0.2s ease; }', syntax: 'transition говорит браузеру: если свойство transform изменится (при hover), меняй его плавно за 0.2 секунды.', theory: 'Микровзаимодействие без JS — чисто CSS.', defense: 'Чем transition отличается от animation? — transition срабатывает при смене состояния (hover), animation (@keyframes) может крутиться сама.' },
-              { code: '.button:hover { transform: translateY(-3px); }', syntax: 'Псевдокласс :hover срабатывает при наведении мыши. translateY(-3px) мягко поднимает кнопку вверх на 3px.', theory: 'transform работает на GPU и не пересчитывает геометрию всей страницы (reflow).', defense: 'Почему лучше двигать через transform, а не margin-top? — transform не вызывает перерисовку соседних элементов.' },
-              { code: '@keyframes pulse { 50% { transform: scale(1.04); } }', syntax: '@keyframes задаёт ключевые кадры анимации (от 0% до 100%). scale(1.04) слегка увеличивает элемент в середине цикла.', theory: 'Подключается через animation: pulse 2s infinite; (ЛР3 — CSS-анимация).', defense: 'Как зациклить анимацию? — Указать ключевое слово infinite в свойстве animation.' },
-              { code: '@media (max-width: 768px) {', syntax: 'Медиазапрос: всё внутри сработает ТОЛЬКО если ширина экрана ≤ 768px (планшеты и телефоны).', theory: 'Основа адаптивной вёрстки (ЛР4) — работает в паре с <meta name="viewport">!', defense: 'Зачем нужен <meta name="viewport">? — Без него мобильный браузер уменьшит десктопную страницу (980px), и медиазапрос 768px не сработает!' },
-              { code: '  .services-grid { grid-template-columns: 1fr; }', syntax: 'На узком экране перестраиваем 3 колонки в 1 широкую колонку!', theory: 'Карточки не сжимаются в кашу, а удобно читаются на телефоне.', defense: 'Адаптация Grid под мобилку.' },
-              { code: '  .header { flex-direction: column; }', syntax: 'Переключаем главную ось Flexbox с горизонтальной (row) на вертикальную (column).', theory: 'Логотип сверху, меню аккуратно под ним.', defense: 'Как перевернуть Flexbox в столбик? — flex-direction: column.' },
-              { code: '}', syntax: 'Конец мобильного медиазапроса.', theory: 'Теперь стили для печати (@media print — обязательно в ЛР4!).', defense: 'Закрывающая скобка.' },
-              { code: '@media print {', syntax: 'Стили, которые браузер включает ТОЛЬКО при печати (Cmd+P / Ctrl+P) или сохранении в PDF!', theory: 'Обязательный пункт ЛР4: экономим чернила и убираем интерактивный мусор.', defense: 'Как проверить @media print без принтера? — Нажать Ctrl+P / Cmd+P или включить Emulate CSS media: print в DevTools.' },
-              { code: '  .nav, .button { display: none; }', syntax: 'Полностью скрываем навигацию и кнопки — на бумаге по ним всё равно нельзя кликнуть!', theory: 'Через запятую перечисляем несколько селекторов с одним правилом.', defense: 'Чем display: none отличается от visibility: hidden? — display: none полностью убирает элемент и его место из потока.' },
-              { code: '  body { background: #fff; color: #000; }', syntax: 'На бумаге всегда белый фон (чтобы не тратить тонер) и контрастный чёрный текст.', theory: 'Открой вкладку «👁 Живая Лапа» и нажми «🖨 @media print», чтобы увидеть эффект!', defense: 'Идеальный ответ по ЛР4!' },
-              { code: '}', syntax: 'Конец @media print.', theory: 'Все 4 лабы по вёрстке на «Лапе» разобраны!', defense: 'Готово!' }
-            ]
-          }
-        ]
-      },
+    <div class="card">
+      <span class="badge badge-orange">Частый вопрос</span>
+      <h3><code>id</code> vs <code>class</code> + специфичность</h3>
+      <p>• <b><code>id</code> (<code>#services</code>)</b> — как паспорт: <b>уникальный (1 раз на странице)</b>. Нужен для якорей (<code>href="#services"</code>), <code>&lt;label for="..."&gt;</code> и <code>document.getElementById()</code>.</p>
+      <p>• <b><code>class</code> (<code>.button</code>)</b> — как командная форма: можно вешать хоть на 100 элементов.</p>
+      <p>• <b>Кто сильнее в CSS (специфичность):</b><br>
+      тег (<code>h1</code>) &lt; класс (<code>.button</code>) &lt; id (<code>#services</code>) &lt; <code>style="..."</code> &lt; <code>!important</code>.</p>
+    </div>
 
-      js2_core: {
-        fileName: 'JavaScript_Lab_2/main.js (ч.1)',
-        cheat: [
-          '• <b>Параметр vs Аргумент:</b> параметр — имя в объявлении <code>function sum(a, b)</code>; аргумент — реальное значение при вызове <code>sum(5, 10)</code>.',
-          '• <b>return vs console.log:</b> <code>console.log</code> только печатает на экран (функция вернёт <code>undefined</code>), а <code>return</code> отдаёт значение наружу для расчётов!',
-          '• <b>Методы массива:</b> <code>push/pop</code> — конец (добавить/удалить); <code>unshift/shift</code> — начало; <code>includes()</code> → <code>true/false</code>.',
-          '• <b>Выход за границы:</b> <code>grades[99]</code> в JS не падает, а возвращает <code>undefined</code>.'
-        ],
-        steps: [
-          {
-            title: '1. Функции и область видимости', goal: 'Задания 4.1–4.5 из PDF: return, стрелочные функции и scope.',
-            lines: [
-              { code: 'function sum(a, b) { return a + b; }', syntax: 'Классическое объявление функции (Function Declaration). a и b — параметры, return возвращает результат наружу.', theory: 'Задание 4.3: без return функция вернёт undefined, и результат нельзя будет умножить на 2!', defense: 'В чём разница между console.log() и return? — console.log лишь выводит текст в консоль, а return возвращает значение из функции в код.' },
-              { code: 'const multiply = (a, b) => a * b;', syntax: 'Сокращённая стрелочная функция (Arrow Function): если в теле ОДНО выражение, фигурные скобки {} и слово return можно опустить!', theory: 'Задание 4.4 из PDF. Если строк несколько — нужны { ... return ...; }.', defense: 'Когда в стрелочной функции можно убрать {} и return? — Когда тело состоит из одного выражения, результат которого сразу возвращается.' },
-              { code: 'const grades = [85, 90, 75, 95, 80];', syntax: 'Массив объявляется через []. Индексация всегда с 0: первый — grades[0], последний — grades[grades.length - 1].', theory: 'Задание 5.1: хотя переменная const, элементы ВНУТРИ массива менять можно (grades[0] = 100)!', defense: 'Что вернёт grades[10]? — undefined (ошибки не будет).' },
-              { code: 'const students = ["Иван", "Мария"];', syntax: 'Массив строк. Потренируем все 5 методов из Задания 5.2.', theory: 'push/pop работают с концом, unshift/shift — с началом.', defense: 'Чем push/pop отличаются от unshift/shift? — Первые меняют конец массива (быстрее), вторые — начало (сдвигают все индексы).' },
-              { code: 'students.push("Александр"); students.pop();', syntax: 'push() добавляет в конец, pop() удаляет последний элемент и возвращает его.', theory: 'После push + pop массив вернулся к ["Иван", "Мария"].', defense: 'Что возвращает pop()? — Удалённый последний элемент.' },
-              { code: 'const hasMaria = students.includes("Мария");', syntax: 'includes() проверяет, есть ли элемент в массиве, и возвращает boolean (true или false).', theory: 'Задание 5.2: для "Мария" → true, для "Анна" → false.', defense: 'Что возвращает includes()? — Логическое значение true или false.' },
-              { code: 'let total = 0;', syntax: 'let — переменная, которую можно перезаписывать (в отличие от const).', theory: 'Задание 5.4: аккумулятор для суммы оценок.', defense: 'Чем let отличается от const? — const нельзя переприсвоить (но содержимое массива/объекта внутри менять можно).' },
-              { code: 'for (const g of grades) { total += g; }', syntax: 'Цикл for...of перебирает сразу ЗНАЧЕНИЯ массива без счётчика i.', theory: 'Задание 5.3: обычный for нужен, когда важен индекс i; for...of чище, когда нужны просто элементы.', defense: 'Когда нужен обычный for вместо for...of? — Когда нужен индекс элемента (например, вывести номер или изменить grades[i]).' },
-              { code: 'console.log("Средний:", total / grades.length);', syntax: 'Делим сумму (425) на grades.length (5) → получаем 85.', theory: 'Совпадает с ожидаемым выводом из PDF (стр. 8): Сумма 425, Средний 85!', defense: 'Для чего свойство length? — Возвращает количество элементов в массиве.' }
-            ]
-          }
-        ]
-      },
+    <div class="card">
+      <span class="badge badge-green">Интерактив: Блочная модель</span>
+      <h3><code>padding</code> vs <code>margin</code> и <code>box-sizing: border-box</code></h3>
+      <p class="muted">Подвигай ползунки — сразу запомнишь, где внутренний отступ, а где внешний:</p>
+      <div class="btn-row" style="align-items:center;">
+        <label class="muted">padding: <b id="padVal">14px</b> <input type="range" id="padRange" min="0" max="32" value="14"></label>
+        <label class="muted">margin: <b id="marVal">14px</b> <input type="range" id="marRange" min="0" max="32" value="14"></label>
+      </div>
+      <div class="bm-margin" id="bmMargin" style="padding:14px;">
+        <div style="font-size:11px;color:var(--accent);margin-bottom:4px;">margin (снаружи рамки)</div>
+        <div class="bm-border" id="bmBorder" style="padding:14px;">
+          <div style="font-size:11px;color:var(--yellow);margin-bottom:4px;">border + padding (внутри рамки)</div>
+          <div class="bm-content">Контент кнопки / карточки</div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;"><b><code>box-sizing: border-box</code></b> включает <code>padding</code> и <code>border</code> внутрь заданной ширины <code>width</code> — блок не распирает и сетка не ломается!</p>
+    </div>
 
-      js2_obj: {
-        fileName: 'JavaScript_Lab_2/project.js (ч.2)',
-        cheat: [
-          '• <b>Доступ к свойствам:</b> через точку <code>student.name</code> (фиксированное имя) или скобки <code>student[prop]</code> (если имя лежит в переменной!).',
-          '• <b>Удаление свойства:</b> <code>delete student.email;</code>.',
-          '• <b>Ключевое слово <code>this</code>:</b> внутри метода объекта указывает на сам объект, у которого вызвали метод (<code>student.sayHello()</code> → <code>this === student</code>).',
-          '• <b>Комплексное задание (стр. 10–11):</b> Анна (90 — Отличная), Иван (75 — Сдан), Мария (95 — Отличная), Пётр (50 — Не сдан).'
-        ],
-        steps: [
-          {
-            title: '1. Объекты + Комплексное задание', goal: 'Задания 6–7 из PDF: calculateAverage, getStatus и перебор массива students[].',
-            lines: [
-              { code: 'const students = [', syntax: 'Массив объектов: каждый элемент — объект {} со свойствами name, age, course и вложенным массивом grades[].', theory: 'Задание 7.1 (стр. 10 PDF): доступ к первому студенту — students[0].name, к его первой оценке — students[0].grades[0]!', defense: 'Как получить свойство объекта внутри массива? — Сначала индекс массива, потом точка и имя свойства: students[0].name.' },
-              { code: '  { name: "Анна", age: 19, course: 2, grades: [85, 90, 95] },', syntax: 'Объект — набор пар «ключ: значение». Внутри объекта свободно хранятся массивы!', theory: 'Средний балл Анны = (85+90+95)/3 = 90 → «Отличная успеваемость».', defense: 'Можно ли хранить массив внутри объекта? — Да, свойство объекта может быть любого типа, в т.ч. массивом или функцией (методом).' },
-              { code: '  { name: "Пётр", age: 21, course: 3, grades: [45, 55, 50] }', syntax: 'Второй объект в массиве (в полном файле их 4: Анна, Иван, Мария, Пётр).', theory: 'Средний балл Петра = 50 → «Экзамен не сдан».', defense: 'Ожидаемые ответы по PDF: Анна 90, Иван 75, Мария 95, Пётр 50.' },
-              { code: '];', syntax: 'Конец массива объектов.', theory: 'Теперь пишем 2 функции из пунктов 7.2 и 7.3 PDF.', defense: 'Закрывающая скобка.' },
-              { code: 'function calculateAverage(grades) {', syntax: 'Функция принимает массив оценок и возвращает среднее число.', theory: 'Задание 7.2 требует ОБЯЗАТЕЛЬНО проверить, что массив не пустой (иначе будет деление 0/0 = NaN!).', defense: 'Зачем проверка grades.length === 0? — Чтобы избежать деления на ноль (NaN).' },
-              { code: '  if (grades.length === 0) return 0;', syntax: 'Ранний выход (guard clause): если оценок нет, сразу возвращаем 0.', theory: 'Защита от NaN.', defense: 'Что вернёт 0 / 0 в JS? — NaN (Not a Number).' },
-              { code: '  let sum = 0; for (const g of grades) sum += g;', syntax: 'Складываем все оценки циклом for...of.', theory: 'Простая и чистая логика.', defense: 'Перебор массива.' },
-              { code: '  return sum / grades.length;', syntax: 'Возвращаем среднее арифметическое через return.', theory: 'Передадим это число дальше в getStatus(avg).', defense: 'Возвращаемое значение.' },
-              { code: '}', syntax: 'Конец calculateAverage.', theory: 'Пишем getStatus(average) по таблице со стр. 10 PDF!', defense: 'Закрывающая скобка.' },
-              { code: 'function getStatus(avg) {', syntax: 'Принимает средний балл и возвращает строковый статус.', theory: 'Таблица из PDF: ≥90 Отличная, ≥60 Сдан, <60 Не сдан.', defense: 'Условная конструкция if...else if...else.' },
-              { code: '  if (avg >= 90) return "Отличная успеваемость";', syntax: 'Первое условие проверяет верхний порог 90 и выше.', theory: 'Важен порядок: если проверить >= 60 первым, то 95 никогда не попадёт в >= 90!', defense: 'Почему сначала >= 90, а потом >= 60? — Иначе все отличники отсеются первой веткой >= 60.' },
-              { code: '  else if (avg >= 60) return "Экзамен сдан";', syntax: 'Попадают значения от 60 до 89.99.', theory: 'Точное соответствие таблице из PDF.', defense: 'Вторая ветка.' },
-              { code: '  else return "Экзамен не сдан";', syntax: 'Всё, что строго меньше 60.', theory: 'Третья ветка.', defense: 'Ветка по умолчанию.' },
-              { code: '}', syntax: 'Конец getStatus.', theory: 'Осталось прогнать студентов циклом for...of!', defense: 'Закрывающая скобка.' },
-              { code: 'for (const s of students) {', syntax: 'На каждой итерации s — это очередной объект студента.', theory: 'Задание 7.4: объединяем всё вместе.', defense: 'Цикл по массиву объектов.' },
-              { code: '  const avg = calculateAverage(s.grades);', syntax: 'Передаём массив s.grades в функцию и сохраняем возвращённое число в avg.', theory: 'Демонстрирует взаимодействие функций и объектов.', defense: 'Обращение к вложенному массиву через точку.' },
-              { code: '  console.log(`${s.name}: ${avg} — ${getStatus(avg)}`);', syntax: 'Шаблонная строка в обратных кавычках `...` позволяет вставлять выражения через ${...}!', theory: 'Жми «▶ Запустить» выше — увидишь точный вывод по всем 4 студентам из PDF!', defense: 'Что за обратные кавычки? — Template literals (шаблонные строки) для удобной интерполяции.' },
-              { code: '}', syntax: 'Конец цикла.', theory: 'ЛР JS №2 полностью готова!', defense: 'Переходи в JS 3!' }
-            ]
-          }
-        ]
-      },
+    <div class="card">
+      <span class="badge">Форма (form.html) и position</span>
+      <p>• <b><code>&lt;label for="pet-name"&gt;</code> + <code>&lt;input id="pet-name" name="pet_name" required&gt;</code></b>: клик по подписи ставит курсор в поле; <code>name</code> — ключ данных при отправке; <code>required</code> — запрещает пустую отправку.</p>
+      <p>• <b>Типы полей:</b> <code>text</code>, <code>tel</code>, <code>email</code>, <code>date</code>, <code>radio</code> (один выбор с общим <code>name</code>), <code>checkbox</code> (галочки), <code>&lt;select&gt;/&lt;option&gt;</code>, <code>&lt;textarea&gt;</code>.</p>
+      <p>• <b><code>position</code>:</b> <code>static</code> (обычный поток), <code>relative</code> (точка отсчёта для детей), <code>absolute</code> (вырывается из потока относительно ближайшего <code>relative</code> родителя), <code>sticky</code> (как наша шапка — едет вместе со скроллом, пока <code>top: 0</code>), <code>fixed</code> (прибито к экрану навсегда).</p>
+    </div>
+  </section>
 
-      js3_dom: {
-        fileName: 'StudentList/app.js (JS ЛР 3)',
-        cheat: [
-          '• <b>DOM (Document Object Model):</b> объектное дерево HTML-страницы в браузере, которое JS может читать и менять в реальном времени.',
-          '• <b>Почему браузер, а не <code>node app.js</code>?</b> В Node.js нет <code>document</code> и DOM — веб-страницы живут только в браузере! (Вопрос №10 из PDF!).',
-          '• <b>Bootstrap 5.3:</b> подключается одной ссылкой <code>&lt;link&gt;</code> в <code>&lt;head&gt;</code>; классы <code>table table-bordered table-striped</code> сразу делают красивую таблицу.',
-          '• <b><code>&lt;script src="app.js"&gt;</code> в конце <code>&lt;body&gt;</code>:</b> чтобы к моменту запуска скрипта HTML-таблица и <code>studentsTableBody</code> уже существовали в DOM!'
-        ],
-        steps: [
-          {
-            title: '1. renderStudents() + DOM', goal: 'Выводим массив students[] в Bootstrap-таблицу <tbody id="studentsTableBody">.',
-            lines: [
-              { code: 'function renderStudents() {', syntax: 'Главная функция из п.8 PDF — отрисовывает массив студентов в HTML-таблицу.', theory: 'Вызывается при загрузке страницы и после любого изменения массива.', defense: 'Где подключать <script src="app.js">? — Перед закрывающим </body>, чтобы элементы HTML уже загрузились.' },
-              { code: '  const tbody = document.getElementById("studentsTableBody");', syntax: 'document — корень DOM. getElementById() находит элемент <tbody id="studentsTableBody"> на странице.', theory: 'Ответ на контрольный вопрос №7 из PDF!', defense: 'Как JS получает доступ к элементу по id? — Методом document.getElementById("...").' },
-              { code: '  tbody.innerHTML = "";', syntax: 'Очищаем старое содержимое таблицы перед новой отрисовкой, чтобы строки не дублировались!', theory: 'Пункт 8.2 из PDF.', defense: 'Зачем очищать innerHTML перед циклом? — Чтобы при повторном вызове renderStudents() старые строки не продублировались.' },
-              { code: '  students.forEach((student, index) => {', syntax: 'Метод массива forEach() запускает стрелочную функцию для каждого элемента (student) и отдаёт его порядковый индекс (0, 1, 2...).', theory: 'Ответ на контрольный вопрос №4 из PDF!', defense: 'Для чего нужен forEach()? — Для последовательного перебора всех элементов массива с выполнением функции для каждого.' },
-              { code: '    const gradesStr = student.grades.join(", ");', syntax: 'join(", ") превращает массив [85, 90, 95] в красивую строку "85, 90, 95" через запятую с пробелом!', theory: 'Ответ на контрольный вопрос №5 из PDF!', defense: 'Для чего метод join()? — Объединяет все элементы массива в одну строку с указанным разделителем.' },
-              { code: '    tbody.innerHTML += `<tr><td>${index + 1}</td><td>${student.name}</td><td>${gradesStr}</td></tr>`;', syntax: '+= дописывает новую HTML-строку <tr> внутрь <tbody>. index + 1 делает нумерацию с 1, а не с 0.', theory: 'Открой вкладку «👁 Живая таблица» — там эта функция работает вживую!', defense: 'Почему index + 1? — Индексы в JS начинаются с 0, а людям привычна нумерация с 1.' },
-              { code: '  });', syntax: 'Закрываем стрелочную функцию и вызов forEach().', theory: 'Конец перебора массива.', defense: 'Закрывающая скобка.' },
-              { code: '}', syntax: 'Конец renderStudents().', theory: 'Не забудь вызвать функцию в конце файла (п.9 PDF)!', defense: 'Без вызова таблица останется пустой.' },
-              { code: 'renderStudents();', syntax: 'Запускает отрисовку таблицы сразу при открытии index.html в браузере.', theory: 'Вопрос №10 из PDF: почему открываем в браузере, а не через node app.js? — Потому что в Node.js нет объекта document (DOM)!', defense: 'ЛР JS №3 полностью разобрана!' }
-            ]
-          }
-        ]
-      }
-    };
+  <!-- ==================== 2. FLEXBOX + GRID ==================== -->
+  <section class="panel" id="tab-flexgrid">
+    <h2>ЛР 2: Flexbox и CSS Grid</h2>
 
-    const GIT_ITEMS = [
-      { cmd: '1. Рабочий каталог, индекс (staging), репозиторий, HEAD', txt: '<b>Рабочий каталог</b> — твои файлы на диске. <b>Индекс (stage, git add)</b> — черновик будущего коммита. <b>Репозиторий (.git, git commit)</b> — сохранённая история. <b>HEAD</b> — указатель на текущую ветку/коммит.' },
-      { cmd: '2. Файл .gitignore', txt: 'Текстовый файл в корне проекта со списком масок (например, <code>node_modules/</code>, <code>.DS_Store</code>, <code>*.log</code>), которые Git должен игнорировать и не добавлять в репозиторий.' },
-      { cmd: '3. git checkout <hash>', txt: 'Переключает рабочие файлы на конкретный старый коммит по его хэшу — переводит HEAD в состояние <b>detached HEAD</b> (оторванная голова, не на ветке).' },
-      { cmd: '4. git checkout <branch> / git switch <branch>', txt: 'Переключение на другую ветку. <code>git switch</code> — более новая и безопасная команда (создать и перейти: <code>git switch -c new-branch</code>).' },
-      { cmd: '5. git revert <hash>', txt: '<b>Безопасная отмена:</b> не стирает историю, а создаёт <b>новый коммит</b> с противоположными изменениями. Идеально для общих веток (main), которые уже запушены!' },
-      { cmd: '6. git reset --soft vs --hard', txt: '<b>--soft HEAD~1</b> откатывает коммит, но <b>сохраняет</b> все изменения в индексе (готовы к коммиту). <b>--hard HEAD~1</b> жёстко стирает коммит, индекс и изменения в файлах!' },
-      { cmd: '7. git commit --amend -m "Новое сообщение"', txt: 'Переписывает самый последний коммит (меняет его текст или докидывает забытые файлы из индекса). Меняет хэш коммита!' },
-      { cmd: '8–9. cat .git/HEAD и cat .git/refs/heads/main', txt: '<code>.git/HEAD</code> хранит текст <code>ref: refs/heads/main</code> (имя текущей ветки), а файл <code>.git/refs/heads/main</code> хранит 40-символьный SHA-1 хэш последнего коммита этой ветки!' },
-      { cmd: '10–11. git log --oneline и git diff <hash>', txt: '<code>log --oneline</code> — компактная история по 1 строке на коммит. <code>diff</code> показывает построчные отличия (<code>+</code> добавлено, <code>-</code> удалено).' },
-      { cmd: '12. git rm --cached <файл>', txt: 'Убирает файл из-под слежки Git (из индекса), но <b>оставляет сам файл на диске</b>! Нужно, если случайно закоммитил секрет/мусор и потом добавил в <code>.gitignore</code>.' },
-      { cmd: '13. git stash (push / list / pop / apply / branch)', txt: '«Карман» для незаконченных правок: прячет текущие изменения (<code>stash push -m "..."</code>), чтобы чисто переключиться на другую ветку. <code>pop</code> достаёт и удаляет из кармана, <code>apply</code> достаёт и оставляет копию.' },
-      { cmd: '14. Спасение после reset --hard: git reflog', txt: '<b>git reflog</b> — журнал всех перемещений HEAD за последние ~90 дней! Находишь там старый хэш до <code>reset --hard</code> и возвращаешь его через <code>git reset --hard &lt;hash&gt;</code> или <code>git switch -c recovered &lt;hash&gt;</code>.' },
-      { cmd: '15. git cherry-pick <hash>', txt: 'Точечно копирует <b>один конкретный коммит</b> из другой ветки и применяет его поверх текущей (как «выдернуть вишенку»).' },
-      { cmd: '16. Склейка коммитов: rebase -i / squash / fixup / reset --soft', txt: '<code>git rebase -i HEAD~N</code> позволяет склеить несколько коммитов в один: <code>squash</code> объединяет сообщения, <code>fixup</code> отбрасывает лишнее сообщение. То же делает <code>git merge --squash</code> или <code>git reset --soft HEAD~N && git commit</code>.' },
-      { cmd: '17. git rebase --onto <куда> <откуда> <ветка>', txt: 'Хирургически переносит диапазон коммитов с одной родительской ветки на другую (когда ответвился не от той ветки).' },
-      { cmd: '18. git blame <файл>', txt: 'Показывает по каждой строке файла, <b>кто, когда и в каком коммите</b> последний раз её изменил.' },
-      { cmd: '19. git bisect (start / bad / good)', txt: '<b>Бинарный поиск бага по истории коммитов!</b> Указываешь «плохой» (текущий) и «хороший» (старый) коммиты — Git сам прыгает ровно в середину и за <code>O(log N)</code> шагов находит коммит, сломавший код.' }
-    ];
+    <div class="card card-accent">
+      <h3>Главная разница в 1 предложении</h3>
+      <p><b>Flexbox (<code>display: flex</code>)</b> — раскладка в <b>1 ось</b> (строка ИЛИ столбец). Идеально для шапки, меню, кнопок.<br>
+      <b>CSS Grid (<code>display: grid</code>)</b> — раскладка в <b>2 оси</b> сразу (строки И колонки). Идеально для сетки карточек услуг.</p>
+    </div>
 
-    const SYMBOLS = ['<', '>', '/', '{', '}', '(', ')', ';', ':', '"', '`', '=', '.', ',', '#', '[', ']'];
+    <div class="card">
+      <span class="badge">Живая песочница Flexbox (шапка «Лапы»)</span>
+      <div class="btn-row" id="flexBtns">
+        <button class="chip active" data-jc="space-between">space-between</button>
+        <button class="chip" data-jc="center">center</button>
+        <button class="chip" data-jc="flex-start">flex-start</button>
+        <button class="chip" data-jc="space-around">space-around</button>
+        <button class="chip" data-dir="column">column (мобилка)</button>
+      </div>
+      <div class="sandbox-header" id="sbHeader">
+        <div class="sb-logo">🐾 Лапа</div>
+        <div style="display:flex;gap:6px;">
+          <div class="sb-item">Услуги</div>
+          <div class="sb-item">Прайс</div>
+          <div class="sb-item">Запись</div>
+        </div>
+      </div>
+      <pre id="flexCode">.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}</pre>
+      <p class="muted"><b>Запомни 3 слова:</b> <code>justify-content</code> выравнивает по главной оси (горизонталь), <code>align-items</code> — по поперечной (вертикаль), <code>gap</code> — зазор между элементами.</p>
+    </div>
 
-    // =========================================================================
-    // STATE + STORAGE
-    // =========================================================================
-    const STORE_KEY = 'webtech_lapa_mobile_v1';
-    let state = {
-      lab: 'lapa', sub: 'lapa_html', mod: 'lapa_html', quizFilter: 'all',
-      blind: false, theme: 'dark', progress: {}, quizAns: {}
-    };
-    let inspectedLine = null;
-    for (const mk of Object.keys(MODULES)) state.progress[mk] = { stepIdx: 0, lineIdx: 0, charIdx: 0, wrongChar: null, doneSteps: {} };
+    <div class="card">
+      <span class="badge badge-green">Живая песочница CSS Grid (карточки услуг)</span>
+      <div class="btn-row" id="gridBtns">
+        <button class="chip active" data-cols="repeat(3, 1fr)">3 колонки (ПК)</button>
+        <button class="chip" data-cols="repeat(2, 1fr)">2 колонки (планшет)</button>
+        <button class="chip" data-cols="1fr">1 колонка (телефон)</button>
+      </div>
+      <div class="sandbox-grid" id="sbGrid">
+        <div class="sg-card">🩺 Осмотр<span>1 500 ₽</span></div>
+        <div class="sg-card">💉 Прививка<span>2 000 ₽</span></div>
+        <div class="sg-card">🔬 УЗИ<span>2 500 ₽</span></div>
+      </div>
+      <pre id="gridCode">.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}</pre>
+      <p class="muted"><b>Что такое <code>1fr</code>?</b> Это «1 равная доля (fraction)» свободной ширины. <code>repeat(3, 1fr)</code> = 3 одинаковые колонки.</p>
+    </div>
+  </section>
 
-    function indentOf(s) { const m = s.match(/^(\s*)/); return m ? m[1].length : 0; }
-    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  <!-- ==================== 3-4. АНИМАЦИИ + АДАПТИВ ==================== -->
+  <section class="panel" id="tab-anim">
+    <h2>ЛР 3–4: CSS-анимации, адаптив и печать</h2>
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY); if (!raw) return;
-        const s = JSON.parse(raw);
-        if (s.theme) state.theme = s.theme;
-        if (typeof s.blind === 'boolean') state.blind = s.blind;
-        if (s.done) for (const mk of Object.keys(MODULES)) if (s.done[mk]) state.progress[mk].doneSteps = s.done[mk];
-        if (s.quizAns) state.quizAns = s.quizAns;
-      } catch (e) {}
-    }
-    function saveState() {
-      try {
-        const done = {}; for (const mk of Object.keys(MODULES)) done[mk] = state.progress[mk].doneSteps;
-        localStorage.setItem(STORE_KEY, JSON.stringify({ theme: state.theme, blind: state.blind, done, quizAns: state.quizAns }));
-      } catch (e) {}
-    }
-    function initStep(mk, si) {
-      const p = state.progress[mk]; p.stepIdx = si;
-      const lines = MODULES[mk].steps[si].lines;
-      if (p.doneSteps[si]) { p.lineIdx = lines.length - 1; p.charIdx = lines[p.lineIdx].code.length; }
-      else { p.lineIdx = 0; p.charIdx = indentOf(lines[0].code); }
-      p.wrongChar = null; inspectedLine = null;
-    }
+    <div class="card">
+      <span class="badge badge-orange">ЛР 3 — CSS-анимации</span>
+      <h3><code>transition</code> vs <code>@keyframes</code></h3>
+      <p>• <b><code>transition</code></b> — плавный переход <b>между двумя состояниями</b>, запускается действием (например, навели мышку <code>:hover</code> → кнопка плавно поднялась на 2px за <code>0.25s</code>).</p>
+      <p>• <b><code>@keyframes</code> + <code>animation</code></b> — <b>автономная многошаговая анимация</b> по ключевым кадрам (<code>0% → 50% → 100%</code>), работает сама по кругу (<code>infinite</code>).</p>
+      <div class="anim-stage" id="animStage">
+        <div class="anim-cat">🐈</div>
+        <div class="anim-ball"></div>
+      </div>
+      <button class="chip" id="toggleAnimBtn">⏸ Пауза (animation-play-state: paused)</button>
+      <pre>@keyframes bounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-95px); }
+}
+.ball { animation: bounce 1.1s ease-in-out infinite alternate; }</pre>
+      <p class="muted"><b>Зачем анимировать <code>transform</code> и <code>opacity</code>, а не <code>top/left</code>?</b> <code>transform</code> и <code>opacity</code> крутятся на видеокарте (GPU) и не пересчитывают макет страницы (нет лагов!).</p>
+    </div>
 
-    loadState();
-    for (const mk of Object.keys(MODULES)) initStep(mk, 0);
+    <div class="card">
+      <span class="badge">ЛР 4 — Адаптивная вёрстка</span>
+      <h3>3 вещи, без которых адаптив не работает</h3>
+      <p>1. <b><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code></b> в <code>&lt;head&gt;</code> — иначе телефон сжимает ПК-сайт в микроскопический текст.</p>
+      <p>2. <b>Медиа-запросы <code>@media</code>:</b> меняют CSS под ширину экрана. У нас в «Лапе»:<br>
+        • <code>@media (max-width: 900px)</code> — сетка услуг из 3 колонок становится в 2;<br>
+        • <code>@media (max-width: 768px)</code> — шапка и hero встают в столбик (<code>flex-direction: column</code>), сетка услуг в <code>1fr</code>.</p>
+      <p>3. <b>Гибкие единицы:</b> <code>%</code>, <code>fr</code>, <code>rem</code> (от шрифта <code>&lt;html&gt;</code>), <code>vw/vh</code> (% от окна), и <code>img { max-width: 100%; height: auto; }</code>, чтобы картинки не вылезали за экран.</p>
+    </div>
 
-    function applyTheme() {
-      document.documentElement.setAttribute('data-theme', state.theme);
-      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
-      const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute('content', state.theme === 'dark' ? '#0f1117' : '#f6f4f1');
-    }
+    <div class="card">
+      <span class="badge badge-green">ЛР 4 — Версия для печати (@media print)</span>
+      <h3>Что делает <code>@media print</code> (проверяется через <code>Cmd+P</code>)</h3>
+      <p>• Ставит белый фон и чёрный текст (не тратим тонер принтера на тёмный подвал!).</p>
+      <p>• Прячет всё ненужное на бумаге (<code>display: none</code>): навигацию, кнопки действий, анимации.</p>
+      <p>• Через <code>a[href]::after { content: " (" attr(href) ")"; }</code> дописывает рядом со ссылками телефон/почту текстом, потому что на бумагу не кликнешь!</p>
+      <p>• <code>break-inside: avoid;</code> не даёт разорвать карточку пополам между листами.</p>
+    </div>
+  </section>
 
-    function updateProgress() {
-      let total = 0, done = 0;
-      for (const mk of Object.keys(MODULES)) {
-        total += MODULES[mk].steps.length;
-        for (let i = 0; i < MODULES[mk].steps.length; i++) if (state.progress[mk].doneSteps[i]) done++;
-      }
-      const pct = Math.round((done / total) * 100);
-      document.getElementById('progText').textContent = `${pct}%`;
-      document.getElementById('progFill').style.width = `${pct}%`;
-    }
+  <!-- ==================== 5. BOOTSTRAP ==================== -->
+  <section class="panel" id="tab-boot">
+    <h2>ЛР 5: Фреймворк Bootstrap 5</h2>
 
-    function renderSubtabs() {
-      const box = document.getElementById('subtabs');
-      box.innerHTML = LAB_SUBTABS[state.lab].map(t => `<button class="sub-btn ${t.id === state.sub ? 'active' : ''}" data-sub="${t.id}">${t.label}</button>`).join('');
-      box.querySelectorAll('button').forEach(b => { b.onclick = () => selectSubtab(b.dataset.sub); });
-    }
-    function selectLab(lab) {
-      state.lab = lab;
-      document.querySelectorAll('.lab-btn').forEach(b => b.classList.toggle('active', b.dataset.lab === lab));
-      selectSubtab(LAB_SUBTABS[lab][0].id);
-    }
-    function selectSubtab(subId) {
-      state.sub = subId;
-      const tab = LAB_SUBTABS[state.lab].find(x => x.id === subId) || LAB_SUBTABS[state.lab][0];
-      renderSubtabs();
-      const isIde = tab.type === 'ide';
-      document.getElementById('ideView').classList.toggle('hidden', !isIde);
-      document.getElementById('thumbDock').classList.toggle('hidden', !isIde);
-      document.getElementById('appWrap').classList.toggle('no-dock', !isIde);
-      document.getElementById('lapaPreviewView').classList.toggle('hidden', tab.type !== 'lapaPrev');
-      document.getElementById('js3PreviewView').classList.toggle('hidden', tab.type !== 'js3Prev');
-      document.getElementById('gitView').classList.toggle('hidden', tab.type !== 'git');
-      document.getElementById('quizView').classList.toggle('hidden', tab.type !== 'quiz');
+    <div class="card card-accent">
+      <span class="badge badge-orange">Суть за 15 секунд</span>
+      <p><b>Bootstrap</b> — готовый набор CSS-классов и JS-компонентов, чтобы собирать адаптивные сайты быстро без написания CSS с нуля. Подключается одной строкой CDN в <code>&lt;head&gt;</code> (CSS) и при желании <code>bootstrap.bundle.min.js</code> перед <code>&lt;/body&gt;</code> (для модалок, аккордеона и бургер-меню).</p>
+    </div>
 
-      if (isIde) { state.mod = subId; renderIDE(); }
-      if (tab.type === 'js3Prev') renderJs3Students();
-      if (tab.type === 'git') renderGitList();
-      if (tab.type === 'quiz') { state.quizFilter = tab.filter; renderQuiz(); }
-    }
-    document.querySelectorAll('.lab-btn').forEach(b => { b.onclick = () => selectLab(b.dataset.lab); });
+    <div class="card">
+      <h3>12-колоночная сетка (главный вопрос!)</h3>
+      <p>Вся ширина делится на <b>12 колонок</b>. Правило матрёшки: <b><code>.container</code> → <code>.row</code> → <code>.col-*</code></b>.</p>
+      <pre>&lt;div class="container"&gt;
+  &lt;div class="row g-4"&gt;
+    &lt;div class="col-md-4"&gt;Карточка 1 (4/12 = 1/3)&lt;/div&gt;
+    &lt;div class="col-md-4"&gt;Карточка 2 (4/12 = 1/3)&lt;/div&gt;
+    &lt;div class="col-md-4"&gt;Карточка 3 (4/12 = 1/3)&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+      <p class="muted">На экране ≥ 768px (<code>md</code>) будет 3 колонки по 4 доли (`4+4+4=12`), а на телефоне они автоматически сложатся друг под друга!</p>
+      <p><b>Брейкпоинты:</b> <code>sm</code> (≥576px), <code>md</code> (≥768px), <code>lg</code> (≥992px), <code>xl</code> (≥1200px).</p>
+    </div>
 
-    // =========================================================================
-    // IDE ENGINE
-    // =========================================================================
-    function peekTok(str, start) {
-      let pos = start;
-      if (str[pos] === ' ') { while (pos < str.length && str[pos] === ' ') pos++; }
-      else if (/[A-Za-z0-9_а-яА-ЯёЁ-]/.test(str[pos])) { while (pos < str.length && /[A-Za-z0-9_а-яА-ЯёЁ-]/.test(str[pos])) pos++; }
-      else pos++;
-      return str.slice(start, pos);
-    }
+    <div class="card">
+      <h3>Классы, которые есть в твоих <code>Bootstrap_Lab</code> и <code>StudentList</code></h3>
+      <p>• <b>Таблицы:</b> <code>table</code> (база), <code>table-bordered</code> (рамки), <code>table-striped</code> (зебра по строкам), обёртка <code>table-responsive</code> (горизонтальный скролл на узком экране).</p>
+      <p>• <b>Компоненты:</b> <code>navbar</code> + <code>navbar-toggler</code> (бургер-меню), <code>card</code> (карточка), <code>accordion</code> (раскрывающийся FAQ), <code>modal</code> (всплывающее окно записи), <code>btn btn-primary</code>, <code>badge</code>.</p>
+      <p>• <b>Отступы-утилиты:</b> <code>m</code> = margin, <code>p</code> = padding; <code>t/b/s/e/x/y</code> = сторона; <code>0..5</code> = размер. Например, <code>py-5</code> = padding сверху и снизу, <code>mb-3</code> = margin-bottom.</p>
+    </div>
+  </section>
 
-    function renderIDE() {
-      const mod = MODULES[state.mod], p = state.progress[state.mod], step = mod.steps[p.stepIdx], done = !!p.doneSteps[p.stepIdx];
-      document.getElementById('fileNameLabel').textContent = mod.fileName;
-      document.getElementById('goalText').textContent = step.goal;
-      document.getElementById('blindBtn').textContent = state.blind ? '🙈 Слепой' : '👁 Подсказка';
+  <!-- ==================== 6. ПРОДВИНУТЫЙ GIT (19 ПУНКТОВ) ==================== -->
+  <section class="panel" id="tab-git">
+    <h2>ЛР 6: Продвинутый Git (все 19 пунктов из PDF)</h2>
+    <input type="text" class="search-box" id="gitSearch" placeholder="Поиск по команде или слову (например: stash, reset, HEAD)...">
+    <div id="gitList"></div>
+  </section>
 
-      const bar = document.getElementById('stepsBar');
-      bar.innerHTML = mod.steps.map((s, i) => `<button class="step-pill ${i===p.stepIdx?'active':''} ${p.doneSteps[i]?'done':''}" data-si="${i}">${p.doneSteps[i]?'✓ ':''}${s.title}</button>`).join('');
-      bar.querySelectorAll('button').forEach(b => { b.onclick = () => { initStep(state.mod, Number(b.dataset.si)); renderIDE(); }; });
+  <!-- ==================== 7-8. JS 1 И JS 2 ==================== -->
+  <section class="panel" id="tab-js2">
+    <h2>ЛР 7–8: JavaScript 1 и 2 (все 19 вопросов из PDF)</h2>
 
-      const surf = document.getElementById('editorSurface'), tIdx = inspectedLine !== null ? inspectedLine : p.lineIdx;
-      surf.innerHTML = step.lines.map((ln, i) => {
-        const c = ln.code; let body = '';
-        if (done || i < p.lineIdx) body = `<span class="typed">${esc(c)}</span>`;
-        else if (i > p.lineIdx) body = `<span class="ghost ${state.blind?'blind':''}">${esc(c)}</span>`;
-        else {
-          body = `<span class="typed">${esc(c.slice(0, p.charIdx))}</span>`;
-          if (p.wrongChar !== null) body += `<span class="wrong">${esc(p.wrongChar)}</span>`;
-          body += `<span class="caret"></span>`;
-          const rest = c.slice(p.charIdx);
-          if (rest.length) body += `<span class="ghost ${state.blind?'blind':''}">${esc(rest)}</span>`;
-          else body += `<span class="enter-pill">↵ Enter</span>`;
-        }
-        return `<div class="code-row ${(!done && i===p.lineIdx)?'active':''} ${i===tIdx?'inspected':''}" data-li="${i}"><span class="ln-num">${i+1}</span><span>${body}</span></div>`;
-      }).join('');
+    <div class="card card-accent">
+      <span class="badge badge-orange">ВАЖНО: 5 из 10 баллов — за устные ответы!</span>
+      <p><b>База из JS 1 (<code>lek.js</code>):</b> <code>let</code> (можно менять), <code>const</code> (нельзя переназначить переменную, но свойства объекта/элементы массива внутри менять можно!), <code>var</code> (устаревший, игнорит блочную видимость). <b><code>===</code></b> сравнивает и значение, и тип (<code>"5" === 5</code> → <code>false</code>), а <b><code>==</code></b> приводит типы (<code>"5" == 5</code> → <code>true</code>).</p>
+      <p style="margin-bottom:0;"><b>Запуск JS 2 в VS Code:</b> <code>node main.js</code> и <code>node students.js</code> (Анна 90, Иван 75, Мария 95, Пётр 50 + поиск, лучший, сдавшие, добавление и удаление).</p>
+    </div>
 
-      surf.querySelectorAll('[data-li]').forEach(r => {
-        r.onclick = () => { inspectedLine = Number(r.dataset.li); renderTutor(); surf.querySelectorAll('[data-li]').forEach(x => x.classList.remove('inspected')); r.classList.add('inspected'); };
-      });
+    <div class="btn-row">
+      <button class="chip" onclick="toggleAll('js2List', true)">Раскрыть все 19 ответов</button>
+      <button class="chip" onclick="toggleAll('js2List', false)">Свернуть все (проверка себя)</button>
+    </div>
+    <div id="js2List"></div>
+  </section>
 
-      const ml = document.getElementById('mistakeLabel');
-      ml.textContent = p.wrongChar !== null ? `Жду: "${step.lines[p.lineIdx].code[p.charIdx] === ' ' ? 'пробел' : step.lines[p.lineIdx].code[p.charIdx]}"` : '';
+  <!-- ==================== 9. JS 3 (STUDENTLIST + DOM) ==================== -->
+  <section class="panel" id="tab-js3">
+    <h2>ЛР 9: JS 3 — «Список студентов» (DOM + Bootstrap)</h2>
 
-      const wb = document.getElementById('wordBtn'), eb = document.getElementById('enterBtn');
-      if (done) { wb.className = 'dock-btn done'; wb.textContent = p.stepIdx < mod.steps.length - 1 ? `Дальше: Шаг ${p.stepIdx+2} →` : 'Следующий раздел →'; eb.textContent = '✓ Готово'; }
-      else {
-        wb.className = 'dock-btn main';
-        const cur = step.lines[p.lineIdx].code;
-        if (p.charIdx >= cur.length) wb.textContent = '↵ Новая строка';
-        else { const tok = peekTok(cur, p.charIdx); wb.textContent = `⚡ ${tok.length > 14 ? tok.slice(0,13)+'…' : tok}`; }
-        eb.textContent = '↵ Enter';
-      }
-      document.getElementById('cheatBox').innerHTML = mod.cheat.map(x => `<div>${x}</div>`).join('');
-      renderTutor(); updateProgress();
-    }
+    <div class="card card-accent">
+      <span class="badge badge-green">Живой пример работы твоего StudentList/app.js</span>
+      <p>Нажми кнопку — увидишь вживую, как <code>students.push(...)</code> + <code>renderStudents()</code> обновляют таблицу через DOM!</p>
+      <div class="btn-row">
+        <button class="primary-btn" id="addStuBtn">+ Добавить студента (push + renderStudents)</button>
+        <button class="chip" id="resetStuBtn">Сбросить</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="demo-tbl">
+          <thead><tr><th>№</th><th>Студент</th><th>Возр.</th><th>Курс</th><th>Оценки (join)</th><th>Ср.</th></tr></thead>
+          <tbody id="demoStuBody"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="domLog" style="margin-top:8px;">Вызвана <code>renderStudents()</code> → найдена <code>document.getElementById("studentsTableBody")</code> → <code>forEach</code> вставил строки.</p>
+    </div>
 
-    function renderTutor() {
-      const p = state.progress[state.mod], lines = MODULES[state.mod].steps[p.stepIdx].lines;
-      const idx = inspectedLine !== null ? inspectedLine : p.lineIdx, obj = lines[idx] || lines[0];
-      document.getElementById('tutorLineTag').textContent = `${idx+1} / ${lines.length}`;
-      document.getElementById('tutorCode').textContent = obj.code.trim();
-      document.getElementById('tutorSyntax').textContent = obj.syntax;
-      document.getElementById('tutorTheory').textContent = obj.theory;
-      document.getElementById('tutorDefense').textContent = obj.defense;
-    }
+    <h3>Все 10 контрольных вопросов из методички JS 3 (5 из 10 баллов!)</h3>
+    <div class="btn-row">
+      <button class="chip" onclick="toggleAll('js3List', true)">Раскрыть все 10</button>
+      <button class="chip" onclick="toggleAll('js3List', false)">Свернуть все</button>
+    </div>
+    <div id="js3List"></div>
+  </section>
 
-    function goNextSection() {
-      const p = state.progress[state.mod], mod = MODULES[state.mod];
-      if (p.stepIdx < mod.steps.length - 1) { initStep(state.mod, p.stepIdx + 1); renderIDE(); }
-      else if (state.mod === 'lapa_html') selectSubtab('lapa_css');
-      else if (state.mod === 'lapa_css') selectSubtab('lapa_prev');
-      else if (state.mod === 'js2_core') selectSubtab('js2_obj');
-      else if (state.mod === 'js2_obj') selectLab('js3');
-      else if (state.mod === 'js3_dom') selectSubtab('js3_prev');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    function nextLine() {
-      const p = state.progress[state.mod], lines = MODULES[state.mod].steps[p.stepIdx].lines;
-      if (p.lineIdx < lines.length - 1) { p.lineIdx++; p.charIdx = indentOf(lines[p.lineIdx].code); p.wrongChar = null; inspectedLine = null; }
-      else { p.doneSteps[p.stepIdx] = true; saveState(); }
-      renderIDE();
-    }
-    function advanceToken() {
-      const p = state.progress[state.mod];
-      if (p.doneSteps[p.stepIdx]) { goNextSection(); return; }
-      const lines = MODULES[state.mod].steps[p.stepIdx].lines, cur = lines[p.lineIdx].code;
-      inspectedLine = null; p.wrongChar = null;
-      if (p.charIdx >= cur.length) { nextLine(); return; }
-      p.charIdx += peekTok(cur, p.charIdx).length;
-      if (p.lineIdx === lines.length - 1 && p.charIdx >= cur.length) { p.doneSteps[p.stepIdx] = true; saveState(); }
-      renderIDE();
-    }
-    function handleChar(ch) {
-      const p = state.progress[state.mod]; if (p.doneSteps[p.stepIdx]) return;
-      const lines = MODULES[state.mod].steps[p.stepIdx].lines, cur = lines[p.lineIdx].code, exp = cur[p.charIdx];
-      if (/[а-яА-ЯёЁ]/.test(ch) && (!exp || !/[а-яА-ЯёЁ]/.test(exp))) { document.getElementById('layoutToast').classList.add('show'); return; }
-      document.getElementById('layoutToast').classList.remove('show');
-      inspectedLine = null;
-      if (p.charIdx >= cur.length) {
-        if (p.lineIdx < lines.length - 1) {
-          const nxt = lines[p.lineIdx + 1].code, ind = indentOf(nxt);
-          if (ch === nxt[ind]) { p.lineIdx++; p.charIdx = ind + 1; p.wrongChar = null; if (p.lineIdx === lines.length - 1 && p.charIdx >= nxt.length) { p.doneSteps[p.stepIdx] = true; saveState(); } renderIDE(); }
-        }
-        return;
-      }
-      if (ch === exp) { p.wrongChar = null; p.charIdx++; if (p.lineIdx === lines.length - 1 && p.charIdx >= cur.length) { p.doneSteps[p.stepIdx] = true; saveState(); } }
-      else p.wrongChar = ch;
-      renderIDE();
-    }
-    function handleBackspace() {
-      const p = state.progress[state.mod]; if (p.doneSteps[p.stepIdx]) return;
-      const cur = MODULES[state.mod].steps[p.stepIdx].lines[p.lineIdx].code;
-      inspectedLine = null;
-      if (p.wrongChar !== null) p.wrongChar = null; else if (p.charIdx > indentOf(cur)) p.charIdx--;
-      renderIDE();
-    }
+  <!-- ==================== 10. ЧЕСТНЫЙ БЛИЦ-ТЕСТ ==================== -->
+  <section class="panel" id="tab-quiz">
+    <h2>🎲 Честный Блиц-тест (30 вопросов)</h2>
+    <div class="card">
+      <p class="muted" style="margin-bottom:8px;">Варианты ответа <b>перемешиваются случайно (Fisher–Yates)</b> каждый раз — угадать «везде первый» больше не выйдет 😉</p>
+      <div class="btn-row" id="quizFilter">
+        <button class="chip active" data-cat="all">Все (30)</button>
+        <button class="chip" data-cat="css">HTML / CSS / Адаптив</button>
+        <button class="chip" data-cat="boot">Bootstrap</button>
+        <button class="chip" data-cat="git">Git</button>
+        <button class="chip" data-cat="js">JS 1–3 &amp; DOM</button>
+      </div>
+      <button class="primary-btn" id="reshuffleBtn">🔄 Перемешать заново</button>
+    </div>
+    <div id="quizContainer"></div>
+  </section>
 
-    const symRow = document.getElementById('symRow');
-    symRow.innerHTML = SYMBOLS.map(s => `<button class="sym-btn" data-s="${esc(s)}">${esc(s)}</button>`).join('');
-    symRow.querySelectorAll('button').forEach(b => { b.onclick = () => handleChar(b.dataset.s); });
+</div>
 
-    const mobileInput = document.getElementById('mobileInput');
-    mobileInput.addEventListener('input', e => { if (!e.target.value) return; for (const c of e.target.value) handleChar(c); e.target.value = ''; });
-    mobileInput.addEventListener('keydown', e => {
-      if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); }
-      else if (e.key === 'Tab') { e.preventDefault(); advanceToken(); }
-      else if (e.key === 'Enter') { e.preventDefault(); const p = state.progress[state.mod]; if (p.doneSteps[p.stepIdx]) goNextSection(); else if (p.charIdx >= MODULES[state.mod].steps[p.stepIdx].lines[p.lineIdx].code.length) nextLine(); }
-    });
-    document.addEventListener('keydown', e => {
-      if (document.activeElement === mobileInput) return;
-      const tab = LAB_SUBTABS[state.lab].find(x => x.id === state.sub);
-      if (!tab || tab.type !== 'ide' || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'Tab') { e.preventDefault(); advanceToken(); }
-      else if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); }
-      else if (e.key === 'Enter') { e.preventDefault(); const p = state.progress[state.mod]; if (p.doneSteps[p.stepIdx]) goNextSection(); else if (p.charIdx >= MODULES[state.mod].steps[p.stepIdx].lines[p.lineIdx].code.length) nextLine(); }
-      else if (e.key.length === 1) { e.preventDefault(); handleChar(e.key); }
-    });
+<script>
+// ===== Tabs =====
+document.getElementById('tabBar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
-    document.getElementById('kbdBtn').onclick = () => mobileInput.focus();
-    document.getElementById('bsBtn').onclick = () => handleBackspace();
-    document.getElementById('wordBtn').onclick = () => advanceToken();
-    document.getElementById('enterBtn').onclick = () => {
-      const p = state.progress[state.mod];
-      if (p.doneSteps[p.stepIdx]) goNextSection();
-      else if (p.charIdx >= MODULES[state.mod].steps[p.stepIdx].lines[p.lineIdx].code.length) nextLine();
-      else advanceToken();
-    };
-    document.getElementById('skipStepBtn').onclick = () => {
-      const p = state.progress[state.mod], lines = MODULES[state.mod].steps[p.stepIdx].lines;
-      p.doneSteps[p.stepIdx] = true; p.lineIdx = lines.length - 1; p.charIdx = lines[p.lineIdx].code.length; p.wrongChar = null; saveState(); renderIDE();
-    };
-    document.getElementById('resetStepBtn').onclick = () => { delete state.progress[state.mod].doneSteps[state.progress[state.mod].stepIdx]; initStep(state.mod, state.progress[state.mod].stepIdx); saveState(); renderIDE(); };
-    document.getElementById('blindBtn').onclick = () => { state.blind = !state.blind; saveState(); renderIDE(); };
-    document.getElementById('themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); };
-    document.getElementById('copyBtn').onclick = async () => {
-      const full = MODULES[state.mod].steps.map(s => s.lines.map(l => l.code).join('\n')).join('\n\n');
-      try { await navigator.clipboard.writeText(full); const b = document.getElementById('copyBtn'); b.textContent = '✓ Ok'; setTimeout(() => b.textContent = '📋 Код', 1400); }
-      catch (e) { document.getElementById('consoleOut').textContent = full; }
-    };
-    document.getElementById('runBtn').onclick = () => {
-      const out = document.getElementById('consoleOut');
-      if (state.mod === 'lapa_html' || state.mod === 'lapa_css') {
-        out.textContent = '✓ HTML5 валиден! Открой вкладку «👁 Живая Лапа» сверху, чтобы потыкать Десктоп / Мобилку / @media print и Flexbox вживую!';
-      } else if (state.mod === 'js2_core') {
-        out.textContent = '$ node main.js\nsum(5, 10) = 15 | multiply(5, 4) = 20\nstudents.includes("Мария") = true | "Анна" = false\nСумма оценок: 425\nСредний балл: 85';
-      } else if (state.mod === 'js2_obj') {
-        out.textContent = '$ node project.js (Комплексное задание стр. 10–11)\nАнна (19 лет, 2 курс): 90 — Отличная успеваемость\nИван (20 лет, 2 курс): 75 — Экзамен сдан\nМария (19 лет, 2 курс): 95 — Отличная успеваемость\nПётр (21 год, 3 курс): 50 — Экзамен не сдан';
-      } else {
-        out.textContent = '✓ renderStudents() отработал! Переключись на вкладку «👁 Живая таблица» сверху, чтобы увидеть живой DOM!';
-      }
-    };
+// ===== Box model sliders =====
+const padRange = document.getElementById('padRange');
+const marRange = document.getElementById('marRange');
+function updateBM() {
+  document.getElementById('padVal').textContent = padRange.value + 'px';
+  document.getElementById('marVal').textContent = marRange.value + 'px';
+  document.getElementById('bmBorder').style.padding = padRange.value + 'px';
+  document.getElementById('bmMargin').style.padding = marRange.value + 'px';
+}
+padRange.oninput = updateBM;
+marRange.oninput = updateBM;
 
-    // =========================================================================
-    // LIVE PREVIEWS (LAPA + JS3 + GIT)
-    // =========================================================================
-    document.querySelectorAll('.lapa-mode-btn').forEach(b => {
+// ===== Flex & Grid sandboxes =====
+document.getElementById('flexBtns').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  document.querySelectorAll('#flexBtns .chip').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const h = document.getElementById('sbHeader');
+  if (b.dataset.dir) {
+    h.style.flexDirection = 'column';
+    h.style.alignItems = 'flex-start';
+    h.style.justifyContent = 'flex-start';
+    document.getElementById('flexCode').textContent = `.header {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n}`;
+  } else {
+    h.style.flexDirection = 'row';
+    h.style.alignItems = 'center';
+    h.style.justifyContent = b.dataset.jc;
+    document.getElementById('flexCode').textContent = `.header {\n  display: flex;\n  justify-content: ${b.dataset.jc};\n  align-items: center;\n}`;
+  }
+});
+
+document.getElementById('gridBtns').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  document.querySelectorAll('#gridBtns .chip').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('sbGrid').style.gridTemplateColumns = b.dataset.cols;
+  document.getElementById('gridCode').textContent = `.services-grid {\n  display: grid;\n  grid-template-columns: ${b.dataset.cols};\n  gap: 24px;\n}`;
+});
+
+// ===== Animation pause toggle =====
+document.getElementById('toggleAnimBtn').onclick = function() {
+  const st = document.getElementById('animStage');
+  const paused = st.classList.toggle('paused');
+  this.textContent = paused ? '▶ Продолжить (animation-play-state: running)' : '⏸ Пауза (animation-play-state: paused)';
+};
+
+// ===== Git 19 items =====
+const GIT_ITEMS = [
+  ["1. Рабочий каталог, индекс, репозиторий, HEAD и ветки", "3 зоны: <b>Working Directory</b> (обычные файлы на диске) → <code>git add</code> → <b>Index / Staging</b> (черновик будущего коммита) → <code>git commit</code> → <b>Repository</b> (.git, история коммитов). <b>Ветка</b> — это просто подвижный стикер на коммит. <b>HEAD</b> — указатель «где я сейчас» (обычно ссылается на текущую ветку)."],
+  ["2. Файл .gitignore", "Список файлов и папок, которые Git должен игнорировать и никогда не тащить в коммит (например: <code>node_modules/</code>, <code>.DS_Store</code>, <code>.env</code> с паролями, скомпилированные бинарники)."],
+  ["3. git checkout <hash>", "Переносит <code>HEAD</code> напрямую на конкретный старый коммит (режим <b>detached HEAD</b> — «оторванная голова», можно смотреть старый код, но новые коммиты без создания ветки потеряются)."],
+  ["4. git checkout <branch> и git switch <branch>", "Переключение на другую ветку. <code>git switch</code> — современная безопасная команда именно для веток (а <code>git switch -c new-branch</code> сразу создаёт и переключает)."],
+  ["5. git revert <hash>", "<b>Безопасная отмена</b>: НЕ стирает историю, а создаёт <b>новый коммит</b> с противоположными правками. Именно его используют для уже запушенных общих веток!"],
+  ["6. git reset --soft vs --hard", "Откатывает указатель текущей ветки назад. <b><code>--soft</code></b>: коммит отменился, но все твои правки остались в индексе (готовы к новому коммиту). <b><code>--hard</code></b>: откатывает и ветку, и индекс, и <b>удаляет правки в файлах</b> (опасно!)."],
+  ["7. git commit --amend", "Перезаписывает <b>самый последний коммит</b>: можно поменять его сообщение (<code>git commit --amend -m \"Новое\"</code>) или докинуть забытый файл (<code>git add файл && git commit --amend --no-edit</code>). Меняет хэш коммита!"],
+  ["8. cat .git/HEAD", "Показывает, куда прямо сейчас смотрит <code>HEAD</code>. Обычно внутри текст <code>ref: refs/heads/main</code> (символическая ссылка на ветку main)."],
+  ["9. cat .git/refs/heads/main", "Внутри этого файла лежит обычный 40-символьный <b>SHA-1 хэш</b> последнего коммита ветки <code>main</code> — доказательство, что ветка в Git это просто текстовый файлик с хэшем!"],
+  ["10. git log --oneline", "Компактная история коммитов: по 1 строке на коммит (короткий хэш + заголовок). Удобно добавлять <code>--graph --all</code>, чтобы видеть ветки."],
+  ["11. git diff и git diff <hash>", "Показывает построчную разницу (<code>-</code> удалено, <code>+</code> добавлено). Без аргументов — рабочие файлы vs индекс; с <code>&lt;hash&gt;</code> — сравнение с указанным коммитом."],
+  ["12. git rm --cached <файл>", "Убирает файл из-под слежения Git (из индекса), <b>но оставляет сам файл на диске</b>. Спасает, если случайно закоммитил <code>.env</code> или <code>.DS_Store</code> до добавления в <code>.gitignore</code>."],
+  ["13. git stash (push, list, pop, apply, branch)", "«Карман» для недоделанной работы, когда надо срочно уйти на другую ветку без коммита. <code>stash push -m \"имя\"</code> — спрятать; <code>stash list</code> — посмотреть список; <code>stash pop</code> — достать и удалить из кармана; <code>stash apply stash@{1}</code> — применить, но оставить в кармане; <code>stash branch имя</code> — создать ветку прямо из stash."],
+  ["14. Спасение удалённого коммита: git reflog + restore", "<code>git reflog</code> — «чёрный ящик», помнит ВСЕ перемещения <code>HEAD</code> (даже после <code>reset --hard</code>!). Находишь там старый хэш и спасаешь: <code>git reset --hard &lt;hash&gt;</code> или <code>git switch -c recovered &lt;hash&gt;</code>. А <code>git restore &lt;файл&gt;</code> откатывает незакоммиченные правки файла."],
+  ["15. git cherry-pick <hash>", "«Сорвать одну вишенку»: точечно копирует <b>один конкретный коммит</b> из другой ветки и применяет его поверх текущей ветки (получает новый хэш)."],
+  ["16. Склеить несколько коммитов в один", "3 способа: 1) <code>git rebase -i HEAD~3</code> — в редакторе поменять <code>pick</code> на <b><code>squash</code></b> (склеить и отредактировать сообщение) или <b><code>fixup</code></b> (склеить, выкинув сообщение); 2) <code>git merge --squash ветка</code>; 3) <code>git reset --soft HEAD~3 && git commit</code>."],
+  ["17. git rebase --onto", "Переносит выбранный диапазон коммитов на новую базу: <code>git rebase --onto куда_переносим старая_база ветка</code>. Например, отвязать <code>feature2</code> от <code>feature1</code> и посадить сразу на <code>main</code>."],
+  ["18. git blame <файл>", "Показывает для <b>каждой строчки файла</b>: кто автор, в каком коммите и когда последний раз её правил (удобно искать, откуда взялся баг)."],
+  ["19. git bisect", "<b>Бинарный поиск бага по истории коммитов!</b> Говоришь <code>git bisect start</code>, <code>git bisect bad</code> (сейчас сломано), <code>git bisect good &lt;старый_хэш&gt;</code> — и Git сам делит историю пополам за <code>O(log N)</code> шагов, пока не ткнёт в точный коммит, сломавший код."]
+];
+
+function renderQA(containerId, items) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = items.map(([q, a]) => `
+    <div class="qa-card">
+      <button class="qa-q" type="button"><span>${q}</span><span class="arrow">▶</span></button>
+      <div class="qa-a">${a}</div>
+    </div>
+  `).join('');
+  box.querySelectorAll('.qa-q').forEach(btn => {
+    btn.onclick = () => btn.parentElement.classList.toggle('open');
+  });
+}
+
+function toggleAll(containerId, open) {
+  document.querySelectorAll(`#${containerId} .qa-card`).forEach(c => c.classList.toggle('open', open));
+}
+
+renderQA('gitList', GIT_ITEMS);
+document.getElementById('gitSearch').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  const filtered = q ? GIT_ITEMS.filter(([t, a]) => (t + ' ' + a).toLowerCase().includes(q)) : GIT_ITEMS;
+  renderQA('gitList', filtered);
+  if (q) toggleAll('gitList', true);
+});
+
+// ===== JS 2 — ALL 19 Official Control Questions =====
+const JS2_QA = [
+  ["1. Что такое функция и для чего она используется?", "Именованный блок кода, который выполняет конкретную задачу и может вызываться многократно. Нужна, чтобы не дублировать код и разбивать программу на понятные части."],
+  ["2. Как объявить и вызвать функцию в JavaScript?", "Объявление: <code>function sayHello() { console.log(\"Привет\"); }</code>. Вызов: <code>sayHello();</code>. Без круглых скобок код внутри не выполнится!"],
+  ["3. Чем параметр функции отличается от аргумента?", "<b>Параметр</b> — переменная в объявлении функции: <code>function hi(name)</code>. <b>Аргумент</b> — конкретное значение при вызове: <code>hi(\"Иван\")</code>."],
+  ["4. Для чего используется оператор return? (и отличие от console.log)", "<code>return</code> <b>возвращает результат</b> наружу, чтобы его можно было сохранить в переменную или умножить на 2, и сразу завершает функцию. А <code>console.log()</code> просто печатает текст в консоль и возвращает <code>undefined</code>."],
+  ["5. Что такое стрелочная функция и как она объявляется?", "Короткая запись функции через <code>=&gt;</code>: <code>const mult = (a, b) =&gt; a * b;</code>. Если тело состоит из одного выражения, можно опустить фигурные скобки <code>{}</code> и слово <code>return</code>."],
+  ["6. Что понимается под областью видимости переменной?", "Зона кода, где переменная доступна. Переменная <code>let/const</code> внутри функции — <b>локальная</b> (снаружи даст <code>ReferenceError</code>). Внешнюю переменную внутри функции видно."],
+  ["7. Что такое массив и как его создать?", "Упорядоченный список элементов под одним именем. Создаётся квадратными скобками: <code>const grades = [85, 90, 75];</code>."],
+  ["8. С какого значения начинается индексация массива?", "С <b>нуля (0)</b>! Первый элемент — <code>arr[0]</code>, последний — <code>arr[arr.length - 1]</code>. При обращении к несуществующему индексу вернётся <code>undefined</code>."],
+  ["9. Для чего используется свойство length?", "Возвращает количество элементов в массиве (например, для <code>[85, 90, 75]</code> → <code>length === 3</code>). Удобно для циклов и доступа к последнему элементу."],
+  ["10. Чем отличаются методы push() и pop()?", "Оба работают с <b>концом</b> массива: <code>push(x)</code> <b>добавляет</b> элемент в конец, а <code>pop()</code> <b>удаляет</b> последний элемент и возвращает его."],
+  ["11. Для чего предназначены unshift(), shift() и includes()?", "<code>unshift(x)</code> добавляет в <b>начало</b>; <code>shift()</code> удаляет <b>первый</b> элемент; <code>includes(x)</code> проверяет, есть ли элемент в массиве (возвращает <code>true</code> или <code>false</code>)."],
+  ["12. Чем отличаются циклы for и for...of при переборе массива?", "Обычный <code>for (let i = 0; i &lt; arr.length; i++)</code> даёт доступ к <b>индексу <code>i</code></b> (удобно менять элементы или идти с шагом). <code>for (const x of arr)</code> сразу даёт <b>сами значения</b> — короче и чище, когда индекс не нужен."],
+  ["13. Что такое объект и как он устроен?", "Структура данных, хранящая пары <b>«ключ: значение»</b> (свойства и методы) в фигурных скобках: <code>const student = { name: \"Иван\", age: 19 };</code>."],
+  ["14. Какими способами можно получить значение свойства объекта?", "Двумя: через <b>точку</b> (<code>student.name</code>) и через <b>квадратные скобки</b> (<code>student[\"name\"]</code>). Скобки нужны, когда имя ключа лежит в переменной (<code>student[property]</code>) или содержит пробелы."],
+  ["15. Как добавить и удалить свойство объекта? (и почему const разрешает?)", "Добавить: <code>student.email = \"a@b.ru\";</code>. Удалить: <code>delete student.email;</code>. Через <code>const</code> фиксируется только сама ссылка на объект (нельзя сделать <code>student = {}</code>), а менять поля внутри объекта можно!"],
+  ["16. Что такое метод объекта?", "Это <b>функция, записанная внутри объекта</b> как его свойство, например <code>sayHello() { console.log(this.name); }</code>."],
+  ["17. Для чего используется ключевое слово this?", "Внутри метода объекта <code>this</code> ссылается на <b>сам этот объект</b> (в <code>student.sayHello()</code> → <code>this</code> это <code>student</code>, поэтому <code>this.name</code> равно <code>\"Иван\"</code>)."],
+  ["18. Можно ли хранить массив внутри объекта?", "<b>Да!</b> Например, <code>grades: [85, 90, 95]</code> внутри объекта <code>student</code>. Доступ к первой оценке: <code>student.grades[0]</code>."],
+  ["19. Как получить свойство объекта, который находится в массиве?", "Сначала индекс объекта в квадратных скобках, затем через точку — имя свойства: <code>students[1].course</code> (курс второго студента)."]
+];
+renderQA('js2List', JS2_QA);
+
+// ===== JS 3 — ALL 10 Official Control Questions + Live Table =====
+const JS3_QA = [
+  ["1. Что такое массив объектов?", "Массив, каждый элемент которого является объектом с набором свойств (например, <code>const students = [{ name: \"Анна\", ... }, { name: \"Иван\", ... }];</code>)."],
+  ["2. Как получить значение свойства объекта?", "Через точку (<code>student.name</code>) или квадратные скобки (<code>student[\"name\"]</code>)."],
+  ["3. Как обратиться к отдельному элементу массива?", "По его числовому индексу, начиная с 0: <code>students[0]</code> — первый элемент, <code>student.grades[2]</code> — третья оценка."],
+  ["4. Для чего используется метод forEach()?", "Перебирает каждый элемент массива по очереди и выполняет для него переданную функцию-колбэк (у нас <code>students.forEach((student, index) =&gt; ...)</code> строит строки таблицы)."],
+  ["5. Для чего используется метод join()?", "Склеивает все элементы массива в <b>одну строку</b> с указанным разделителем: <code>[85, 90, 95].join(\", \")</code> → <code>\"85, 90, 95\"</code>."],
+  ["6. Что такое DOM?", "<b>Document Object Model</b> — дерево объектов HTML-страницы в памяти браузера. Через DOM JavaScript может читать, менять, добавлять и удалять любые теги на странице."],
+  ["7. Как JavaScript получает доступ к HTML-элементу по идентификатору?", "Методом <code>document.getElementById(\"studentsTableBody\")</code> — возвращает конкретный DOM-элемент с этим уникальным <code>id</code>."],
+  ["8. Для чего в работе используется Bootstrap?", "Чтобы быстро оформить аккуратный адаптивный интерфейс готовыми CSS-классами (<code>container</code>, <code>table table-bordered table-striped</code>, <code>table-responsive</code>, <code>badge</code>) без написания своего CSS."],
+  ["9. Как подключить файл JavaScript к HTML-странице?", "Тегом <code>&lt;script src=\"app.js\"&gt;&lt;/script&gt;</code> в самом конце <code>&lt;body&gt;</code> (чтобы к моменту запуска скрипта HTML-таблица и <code>tbody</code> уже успели создаться в DOM!)."],
+  ["10. Почему это приложение запускается в браузере, а не командой node app.js?", "Потому что в <code>app.js</code> используется объект <code>document</code> (DOM-дерево HTML-страницы), который существует <b>только в браузере</b>. В Node.js нет окна браузера и нет <code>document</code> — там будет ошибка <code>ReferenceError: document is not defined</code>!"]
+];
+renderQA('js3List', JS3_QA);
+
+const INITIAL_STUS = [
+  { name: "Анна Иванова", age: 19, course: 2, grades: [85, 90, 95] },
+  { name: "Иван Петров", age: 20, course: 2, grades: [70, 75, 80] },
+  { name: "Мария Смирнова", age: 19, course: 3, grades: [95, 90, 100] }
+];
+const EXTRA_STUS = [
+  { name: "Дмитрий Ткаченко", age: 19, course: 2, grades: [88, 92, 96] },
+  { name: "Алексей Соколов", age: 21, course: 3, grades: [78, 84, 82] },
+  { name: "Елена Морозова", age: 18, course: 1, grades: [92, 95, 98] }
+];
+let demoStus = JSON.parse(JSON.stringify(INITIAL_STUS));
+let extraIdx = 0;
+
+function renderDemoStus(msg) {
+  const tb = document.getElementById('demoStuBody');
+  tb.innerHTML = '';
+  demoStus.forEach((s, i) => {
+    const avg = (s.grades.reduce((a, b) => a + b, 0) / s.grades.length).toFixed(1);
+    tb.innerHTML += `<tr><td>${i+1}</td><td>${s.name}</td><td>${s.age}</td><td>${s.course}</td><td>${s.grades.join(', ')}</td><td><b>${avg}</b></td></tr>`;
+  });
+  if (msg) document.getElementById('domLog').innerHTML = msg;
+}
+renderDemoStus();
+document.getElementById('addStuBtn').onclick = () => {
+  const next = EXTRA_STUS[extraIdx % EXTRA_STUS.length];
+  extraIdx++;
+  demoStus.push(next);
+  renderDemoStus(`Вызвано: <code>students.push({name: "${next.name}", ...})</code> → <code>tbody.innerHTML = ""</code> → <code>forEach</code> перерисовал ${demoStus.length} строки!`);
+};
+document.getElementById('resetStuBtn').onclick = () => {
+  demoStus = JSON.parse(JSON.stringify(INITIAL_STUS));
+  extraIdx = 0;
+  renderDemoStus('Таблица сброшена к исходным 3 студентам.');
+};
+
+// ===== HONEST SHUFFLED BLITZ QUIZ (30 questions, realistic distractors!) =====
+const RAW_QUIZ = [
+  // HTML / CSS / Flex / Grid / Anim / Media
+  { cat: 'css', tag: 'HTML / CSS', q: 'Почему в <head> сначала подключают normalize.css, а потом style.css?',
+    ok: 'Чтобы твои правила в style.css шли позже по каскаду и переопределяли базовый сброс',
+    bad: ['Потому что браузер не читает два CSS-файла, если normalize.css стоит вторым', 'Чтобы ускорить загрузку шрифтов Google Fonts', 'Порядок подключения CSS-файлов вообще не влияет на результат'],
+    exp: 'CSS работает сверху вниз: если normalize.css подключить вторым, он перебьёт часть твоих отступов и шрифтов.' },
+  { cat: 'css', tag: 'HTML / CSS', q: 'Чем id (#services) отличается от class (.button)?',
+    ok: 'id должен быть уникальным на странице (1 раз), а class можно вешать на сколько угодно элементов',
+    bad: ['class работает только для ссылок и кнопок, а id — только для секций', 'id нельзя стилизовать в CSS, он нужен исключительно для HTML-якорей', 'class имеет более высокий приоритет (специфичность), чем id'],
+    exp: 'id уникален (для якорей, label и getElementById) и сильнее по специфичности; class используется для повторяемых стилей.' },
+  { cat: 'css', tag: 'Блочная модель', q: 'Что делает свойство box-sizing: border-box?',
+    ok: 'Включает padding и border внутрь заданных width/height, чтобы блок не раздувался',
+    bad: ['Автоматически добавляет рамку толщиной 1px вокруг всех блоков', 'Обнуляет все внешние отступы margin у дочерних элементов', 'Переводит строчный элемент в блочно-строчный'],
+    exp: 'По умолчанию (content-box) padding и border плюсуются к width; border-box держит итоговый размер ровно равным width.' },
+  { cat: 'css', tag: 'Позиционирование', q: 'Как ведёт себя шапка с position: sticky; top: 0;?',
+    ok: 'Ведёт себя как обычный блок, пока при прокрутке не упрётся в верх экрана, а затем «прилипает»',
+    bad: ['Всегда перекрывает верхнюю часть экрана, полностью выпадая из потока с 0-й секунды', 'Смещается только относительно ближайшего тега <main>', 'Фиксируется только на мобильных устройствах'],
+    exp: 'sticky — гибрид relative и fixed: остаётся в потоке, пока не доедет до порога top: 0.' },
+  { cat: 'css', tag: 'Формы HTML', q: 'Зачем у <label for="pet-name"> атрибут for совпадает с id поля <input>?',
+    ok: 'При клике на текст подписи фокус автоматически попадает в связанное поле ввода (и это важно для доступности)',
+    bad: ['Без атрибута for форма не сможет отправить данные на сервер', 'Атрибут for задаёт имя поля в HTTP-запросе вместо name', 'Он делает поле обязательным для заполнения'],
+    exp: 'for связывает label с id инпута (удобно кликать, особенно по радиокнопкам и чекбоксам). За имя в запросе отвечает name, за обязательность — required.' },
+  { cat: 'css', tag: 'Flexbox & Grid', q: 'В чём главное отличие Flexbox от CSS Grid?',
+    ok: 'Flexbox раскладывает элементы по одной оси (строка ИЛИ столбец), а Grid — сразу по двум (строки И колонки)',
+    bad: ['Flexbox умеет работать со свойством gap, а CSS Grid — нет', 'Grid нужен только для мобильной версии, а Flexbox — для десктопа', 'Flexbox не позволяет выравнивать элементы по вертикали'],
+    exp: 'Шапку и ряд кнопок удобно делать на Flexbox, а сетку карточек услуг — на CSS Grid.' },
+  { cat: 'css', tag: 'Flexbox', q: 'Какое свойство Flexbox раскидывает логотип в левый край шапки, а меню — в правый?',
+    ok: 'justify-content: space-between;',
+    bad: ['align-items: space-between;', 'flex-direction: split;', 'justify-content: center;'],
+    exp: 'justify-content управляет главной осью (горизонталью в строке), а space-between прижимает крайние элементы к краям.' },
+  { cat: 'css', tag: 'CSS Grid', q: 'Что задаёт запись grid-template-columns: repeat(3, 1fr);?',
+    ok: 'Создаёт 3 колонки одинаковой ширины, равномерно делящие доступное пространство',
+    bad: ['Создаёт 3 строки высотой по 1 пикселю', 'Запрещает переносить карточки на новую строку при сужении экрана', 'Делает первую колонку в 3 раза шире остальных'],
+    exp: '1fr — одна равная доля (fraction) свободной ширины контейнера.' },
+  { cat: 'css', tag: 'CSS-анимации', q: 'Чем @keyframes + animation отличается от transition?',
+    ok: 'transition плавно меняет свойства между 2 состояниями по событию (:hover), а @keyframes задаёт многошаговую автономную анимацию',
+    bad: ['transition работает только с цветом, а @keyframes — только с позицией', '@keyframes нельзя поставить на паузу через CSS', 'transition запускается автоматически при загрузке страницы без триггера'],
+    exp: 'Для эффекта наведения на кнопку берём transition, а для бесконечного движения облаков/мячика — @keyframes.' },
+  { cat: 'css', tag: 'CSS-анимации', q: 'Какое CSS-свойство ставит запущенную @keyframes-анимацию на паузу при наведении?',
+    ok: 'animation-play-state: paused;',
+    bad: ['animation-iteration-count: 0;', 'transition-delay: infinite;', 'animation-fill-mode: stopped;'],
+    exp: 'Именно animation-play-state: paused используется в нашем CSS_Animation_Lab при :hover на сцену.' },
+  { cat: 'css', tag: 'Адаптив', q: 'Что произойдёт на смартфоне, если убрать тег <meta name="viewport" content="width=device-width, initial-scale=1.0">?',
+    ok: 'Телефон отрендерит страницу как широкий ПК-сайт (~980px) и мелко сожмёт её, а медиа-запросы для мобилки не сработают как надо',
+    bad: ['Браузер вообще откажется загружать CSS-файл', 'Все картинки исчезнут со страницы', 'Страница перестанет прокручиваться вертикально'],
+    exp: 'Метатег viewport приравнивает CSS-ширину окна к реальной ширине экрана устройства.' },
+  { cat: 'css', tag: 'Печать (@media print)', q: 'Зачем в @media print пишут правило a[href]::after { content: " (" attr(href) ")"; }?',
+    ok: 'Чтобы на бумажной распечатке рядом с текстом ссылки печатался реальный URL / телефон, ведь на бумагу нельзя кликнуть',
+    bad: ['Чтобы полностью скрыть все ссылки при печати документа', 'Чтобы сделать ссылки кликабельными внутри принтера', 'Чтобы перекрасить ссылки в оранжевый цвет'],
+    exp: 'Псевдоэлемент ::after + attr(href) выводит адрес ссылки в скобках прямо в печатной версии.' },
+
+  // Bootstrap
+  { cat: 'boot', tag: 'Bootstrap 5', q: 'Из скольких колонок состоит стандартная сетка Bootstrap?',
+    ok: 'Из 12 колонок (например, 3 равные карточки = три блока col-md-4)',
+    bad: ['Из 10 колонок (по 10% на каждую)', 'Из 16 колонок', 'Число колонок строго равно 6 и не делится'],
+    exp: '12 делится на 2, 3, 4 и 6 — поэтому col-md-4 даёт ровно 3 равные карточки в ряд (4 + 4 + 4 = 12).' },
+  { cat: 'boot', tag: 'Bootstrap 5', q: 'Для чего таблицу в Bootstrap оборачивают в <div class="table-responsive">?',
+    ok: 'Чтобы на узком экране смартфона у таблицы появился аккуратный горизонтальный скролл и она не ломала всю страницу',
+    bad: ['Чтобы автоматически покрасить чётные строки в серый цвет', 'Чтобы подключить сортировку столбцов по клику', 'Чтобы скрыть таблицу на телефонах'],
+    exp: 'За зебру отвечает table-striped, за рамки — table-bordered, а за адаптивный скролл — table-responsive.' },
+  { cat: 'boot', tag: 'Bootstrap 5', q: 'Когда в Bootstrap достаточно одного CSS-файла, а когда нужен bootstrap.bundle.min.js?',
+    ok: 'Для сетки, таблиц, карточек и кнопок хватит CSS; JS нужен для интерактивных компонентов (Modal, Accordion, Navbar-бургер)',
+    bad: ['Без bootstrap.bundle.min.js сетка col-md-4 вообще не работает', 'JS-файл нужен только для подключения шрифтов', 'В Bootstrap 5 JavaScript больше не существует'],
+    exp: 'В JS 3 (StudentList) нужен только CSS Bootstrap, а в Bootstrap_Lab с модалкой и аккордеоном подключён и bundle.min.js.' },
+
+  // Git
+  { cat: 'git', tag: 'Git', q: 'Что реально хранится внутри файла .git/HEAD в обычном состоянии?',
+    ok: 'Текстовая ссылка на текущую ветку, например: ref: refs/heads/main',
+    bad: ['Полная бинарная копия последнего файла проекта', 'Пароль и токен от аккаунта GitHub / GitVerse', 'Список всех файлов из .gitignore'],
+    exp: 'HEAD указывает на активную ветку (refs/heads/main), а уже внутри refs/heads/main лежит хэш последнего коммита.' },
+  { cat: 'git', tag: 'Git', q: 'В чём принципиальная разница между git revert и git reset --hard?',
+    ok: 'revert безопасно создаёт новый коммит с отменой, сохраняя историю; reset --hard откатывает ветку назад и удаляет правки в файлах',
+    bad: ['reset --hard работает только с удалённым сервером, а revert — только локально', 'revert удаляет ветку целиком, а reset --hard только переименовывает коммит', 'Обе команды делают абсолютно одно и то же'],
+    exp: 'В общих (уже запушенных) ветках используют только revert, чтобы не переписывать чужую историю.' },
+  { cat: 'git', tag: 'Git', q: 'Чем git reset --soft HEAD~1 отличается от git reset --hard HEAD~1?',
+    ok: 'При --soft коммит отменяется, но изменения остаются в индексе (готовы к новому коммиту); при --hard стираются и изменения в файлах',
+    bad: ['При --soft откатывается только сообщение коммита, а при --hard — только .gitignore', 'При --soft удаляются файлы на диске, а при --hard они остаются', '--soft работает только для веток, созданных через git switch'],
+    exp: 'git reset --soft HEAD~N часто используют, чтобы аккуратно пересобрать/склеить последние коммиты без потери кода.' },
+  { cat: 'git', tag: 'Git', q: 'Ты случайно сделал git reset --hard и потерял нужный коммит. Как его спасти?',
+    ok: 'Посмотреть старый хэш в git reflog и вернуться на него (git reset --hard <hash> или git switch -c recovered <hash>)',
+    bad: ['Коммит уничтожен навсегда, спасти его средствами Git невозможно', 'Выполнить git rm --cached . и перезапустить терминал', 'Посмотреть файл .git/HEAD — там всегда хранятся все удалённые коммиты'],
+    exp: 'git reflog хранит локальный журнал всех перемещений HEAD (обычно до 90 дней) и позволяет восстановить «потерянные» коммиты.' },
+  { cat: 'git', tag: 'Git', q: 'Для чего нужна команда git rm --cached file.txt?',
+    ok: 'Убирает файл из отслеживания Git (из индекса), но оставляет сам файл на компьютере',
+    bad: ['Безвозвратно удаляет файл и из Git, и с жёсткого диска', 'Очищает кэш браузера от старых стилей CSS', 'Удаляет все локальные ветки, кроме main'],
+    exp: 'Полезно, когда случайно закоммитили .env или временный файл, добавили его в .gitignore и нужно перестать его отслеживать.' },
+  { cat: 'git', tag: 'Git', q: 'Чем git stash pop отличается от git stash apply?',
+    ok: 'pop применяет сохранённые изменения и сразу удаляет запись из stash; apply применяет, но оставляет копию в stash',
+    bad: ['pop работает только на ветке main, а apply — на любых ветках', 'apply удаляет все записи из stash list, а pop только последнюю', 'pop сразу делает git commit, а apply нет'],
+    exp: 'Обе возвращают спрятанные правки в рабочий каталог, разница только в удалении записи из стека stash.' },
+  { cat: 'git', tag: 'Git', q: 'Что делает команда git cherry-pick <hash>?',
+    ok: 'Копирует один выбранный коммит из другой ветки и применяет его поверх текущей ветки',
+    bad: ['Объединяет две ветки целиком со всеми их коммитами', 'Ищет коммит с ошибкой методом деления пополам', 'Показывает, кто последний правил каждую строку файла'],
+    exp: 'Поиск бага пополам — это git bisect, автор каждой строки — git blame, а точечный перенос одного коммита — cherry-pick.' },
+  { cat: 'git', tag: 'Git', q: 'Какая команда находит коммит с багом методом бинарного поиска за O(log N) шагов?',
+    ok: 'git bisect',
+    bad: ['git blame', 'git rebase --onto', 'git diff --stat'],
+    exp: 'git bisect делит диапазон между good и bad коммитами пополам, пока не локализует точный сломавший коммит.' },
+
+  // JavaScript 1–3 & DOM
+  { cat: 'js', tag: 'JS 1–2', q: 'В чём разница между операторами == и === в JavaScript?',
+    ok: '=== сравнивает строго (и значение, и тип), а == перед сравнением пытается привести типы (например, "5" == 5 даст true)',
+    bad: ['=== используется только для чисел, а == только для строк', '== проверяет равенство объектов по свойствам, а === по ссылкам', 'Разницы нет, === — это просто старый синтаксис'],
+    exp: 'Всегда лучше использовать строгое сравнение ===, чтобы избежать неожиданных приведений типов.' },
+  { cat: 'js', tag: 'JS 2', q: 'В чём главное отличие return от console.log() внутри функции?',
+    ok: 'return отдаёт значение наружу для дальнейших расчётов и завершает функцию, а console.log() просто печатает текст в консоль (функция вернёт undefined)',
+    bad: ['console.log() работает только в браузере, а return — только в Node.js', 'return выводит результат на экран автоматически, без console.log()', 'После console.log() функция немедленно прекращает выполнение'],
+    exp: 'Если в sum(a, b) написать console.log(a + b) вместо return a + b, то const r = sum(5, 10) запишет в r значение undefined!' },
+  { cat: 'js', tag: 'JS 2', q: 'Объект объявлен через const student = { age: 19 };. Можно ли выполнить student.age = 20;?',
+    ok: 'Да, const запрещает переназначить саму переменную (student = {}), но свойства внутри объекта менять можно',
+    bad: ['Нет, сразу возникнет ошибка TypeError, так как const замораживает все поля объекта', 'Да, но только если свойство уже было удалено через delete', 'Можно менять только строковые поля, а числа — нельзя'],
+    exp: 'Это частый вопрос из задания 6.2 методички JS 2! const фиксирует ссылку в переменной, а не внутреннее содержимое объекта/массива.' },
+  { cat: 'js', tag: 'JS 2', q: 'Что вернёт обращение к несуществующему индексу массива grades[99]?',
+    ok: 'undefined',
+    bad: ['0', 'Программу аварийно выкинет с ошибкой IndexOutOfBoundsError', 'null'],
+    exp: 'В JavaScript выход за границы массива не роняет программу, а возвращает undefined.' },
+  { cat: 'js', tag: 'JS 2', q: 'Когда при доступе к свойству объекта обязательно нужны квадратные скобки student[key] вместо точки?',
+    ok: 'Когда имя свойства хранится в переменной (динамический доступ) или содержит пробелы/дефисы',
+    bad: ['Когда значение свойства — число, а не строка', 'Когда объект объявлен через const', 'Когда нужно вызвать метод объекта с this'],
+    exp: 'student.property ищет буквальный ключ "property", а student[property] подставляет значение переменной property (например, "course").' },
+  { cat: 'js', tag: 'JS 3 (DOM)', q: 'Что делает выражение student.grades.join(", ") в app.js?',
+    ok: 'Объединяет элементы массива оценок [85, 90, 95] в одну строку "85, 90, 95" через запятую с пробелом',
+    bad: ['Складывает все оценки в одно число 270', 'Добавляет новую оценку в конец массива', 'Сортирует оценки по возрастанию'],
+    exp: 'Метод Array.prototype.join(separator) превращает массив в строку с заданным разделителем.' },
+  { cat: 'js', tag: 'JS 3 (DOM)', q: 'Почему StudentList/app.js запускают в браузере (через index.html), а не командой node app.js?',
+    ok: 'Потому что app.js обращается к document (DOM веб-страницы), которого нет в Node.js — там будет ReferenceError: document is not defined',
+    bad: ['Потому что Node.js не поддерживает массивы объектов и метод forEach()', 'Потому что Bootstrap работает только в браузере Chrome', 'Потому что Node.js не умеет читать файлы с расширением .js'],
+    exp: 'Это ровно 10-й контрольный вопрос из методички JS 3! DOM (объект document) существует только в окружении браузера.' }
+];
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let currentCat = 'all';
+let answeredCount = 0;
+let correctCount = 0;
+
+function updateScore() {
+  document.getElementById('globalScore').textContent = `Тест: ${correctCount} / ${answeredCount}`;
+}
+
+function renderQuiz() {
+  answeredCount = 0;
+  correctCount = 0;
+  updateScore();
+  const list = shuffle(currentCat === 'all' ? RAW_QUIZ : RAW_QUIZ.filter(x => x.cat === currentCat));
+  const cont = document.getElementById('quizContainer');
+  cont.innerHTML = '';
+
+  list.forEach((item, idx) => {
+    const opts = shuffle([
+      { text: item.ok, right: true },
+      ...item.bad.map(t => ({ text: t, right: false }))
+    ]);
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `
+      <span class="badge badge-orange">${item.tag} • ${idx + 1}/${list.length}</span>
+      <div class="q-text"></div>
+      <div class="opts"></div>
+      <div class="q-exp"></div>
+    `;
+    card.querySelector('.q-text').textContent = item.q;
+    card.querySelector('.q-exp').textContent = '💡 ' + item.exp;
+    const optsBox = card.querySelector('.opts');
+
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn';
+      b.textContent = o.text;
       b.onclick = () => {
-        document.querySelectorAll('.lapa-mode-btn').forEach(x => x.classList.toggle('primary', x === b));
-        const site = document.getElementById('lapaSite'), frame = document.getElementById('lapaFrame'), m = b.dataset.m;
-        site.classList.toggle('mobile-mode', m === 'mobile');
-        site.classList.toggle('print-mode', m === 'print');
-        frame.style.maxWidth = m === 'mobile' ? '340px' : '100%';
+        if (card.dataset.done) return;
+        card.dataset.done = '1';
+        answeredCount++;
+        if (o.right) {
+          correctCount++;
+          b.classList.add('correct');
+        } else {
+          b.classList.add('wrong');
+          optsBox.querySelectorAll('.opt-btn').forEach((ob, oi) => {
+            if (opts[oi].right) ob.classList.add('correct');
+          });
+        }
+        optsBox.querySelectorAll('.opt-btn').forEach(ob => ob.disabled = true);
+        card.querySelector('.q-exp').classList.add('show');
+        updateScore();
       };
+      optsBox.appendChild(b);
     });
-    document.querySelectorAll('.flex-btn').forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll('.flex-btn').forEach(x => x.classList.toggle('primary', x === b));
-        document.getElementById('lapaHeader').style.justifyContent = b.dataset.jc;
-      };
-    });
+    cont.appendChild(card);
+  });
+}
 
-    const js3Students = [
-      { name: 'Анна Иванова', age: 19, course: 2, grades: [85, 90, 95] },
-      { name: 'Иван Петров', age: 20, course: 2, grades: [70, 75, 80] },
-      { name: 'Мария Смирнова', age: 19, course: 3, grades: [95, 90, 100] }
-    ];
-    let extraCount = 0;
-    const EXTRA = [
-      { name: 'Дмитрий Ткаченко', age: 20, course: 2, grades: [90, 95, 100] },
-      { name: 'Пётр Сидоров', age: 21, course: 3, grades: [45, 55, 50] }
-    ];
-    function renderJs3Students() {
-      const tb = document.getElementById('studentsTableBody');
-      tb.innerHTML = js3Students.map((s, i) => {
-        const avg = (s.grades.reduce((a, b) => a + b, 0) / s.grades.length).toFixed(1);
-        return `<tr><td>${i+1}</td><td>${s.name}</td><td>${s.age}</td><td>${s.course}</td><td><b>${avg}</b></td><td>${s.grades.join(', ')}</td></tr>`;
-      }).join('');
-    }
-    document.getElementById('addStudentBtn').onclick = () => {
-      js3Students.push(EXTRA[extraCount % EXTRA.length]); extraCount++; renderJs3Students();
-    };
-
-    function renderGitList() {
-      const box = document.getElementById('gitList');
-      if (box.dataset.built) return;
-      box.dataset.built = '1';
-      box.innerHTML = GIT_ITEMS.map((g, i) => `
-        <div class="git-item">
-          <button class="git-head" data-gi="${i}"><span>${esc(g.cmd)}</span><span>▾</span></button>
-          <div class="git-body hidden" id="gb-${i}">${g.txt}</div>
-        </div>`).join('');
-      box.querySelectorAll('.git-head').forEach(b => {
-        b.onclick = () => document.getElementById(`gb-${b.dataset.gi}`).classList.toggle('hidden');
-      });
-    }
-
-    // =========================================================================
-    // DEFENSE QUIZ (16 QUESTIONS — HTML/CSS + GIT + JS 2–3)
-    // =========================================================================
-    const QUIZ = [
-      { id:0, cat:'css', tag:'HTML/CSS', q:'Почему normalize.css нужно подключать ВЫШЕ твоего style.css?', opts:['Чтобы он сбросил стили браузера ДО твоих правил и не перебил их по каскаду','Иначе HTML не откроется','Чтобы шрифт стал жирнее'], ans:0, exp:'При одинаковой специфичности побеждает правило, подключённое позже. В твоей Лапе normalize.css стоял ниже и перебивал h1 (48px → 40px).' },
-      { id:1, cat:'css', tag:'HTML/CSS', q:'Чем класс (.button) отличается от идентификатора (#services)?', opts:['id уникален на странице (1 раз), class можно вешать на сколько угодно элементов','class работает только в JavaScript','Ничем не отличаются'], ans:0, exp:'id используют для якорей и getElementById, а class — для переиспользуемой стилизации в CSS.' },
-      { id:2, cat:'css', tag:'Flexbox & Grid', q:'В чём главное отличие Flexbox от CSS Grid?', opts:['Flexbox — одномерный (строка ИЛИ столбец), Grid — двумерный (строки И колонки)','Flexbox работает только на телефонах','Grid не поддерживает gap'], ans:0, exp:'Шапку и меню делаем на Flexbox, а сетку карточек услуг — на CSS Grid (repeat(3, 1fr)).' },
-      { id:3, cat:'css', tag:'Адаптив', q:'Зачем в <head> обязательно писать <meta name="viewport" content="width=device-width, initial-scale=1.0">?', opts:['Чтобы мобильный браузер не масштабировал страницу как десктоп и срабатывали @media-запросы','Чтобы подключить Google Fonts','Чтобы работала кнопка печати'], ans:0, exp:'Без viewport телефон рендерит сайт как ~980px и сжимает его, ломая адаптив.' },
-      { id:4, cat:'css', tag:'@media print', q:'Что принято делать внутри @media print?', opts:['Скрывать навигацию/кнопки (display: none) и ставить белый фон с чёрным текстом','Включать CSS-анимации','Увеличивать картинки на весь лист'], ans:0, exp:'На бумаге нельзя нажать на меню, а тёмный фон зря расходует краску принтера.' },
-      { id:5, cat:'git', tag:'Продвинутый Git', q:'Чем git revert отличается от git reset --hard?', opts:['revert безопасно создаёт новый обратный коммит, а reset --hard стирает историю и файлы','Это одинаковые команды','revert удаляет ветку'], ans:0, exp:'Для общих/запушенных веток используют только revert — он не ломает историю другим.' },
-      { id:6, cat:'git', tag:'Продвинутый Git', q:'Как восстановить коммит, случайно удалённый через git reset --hard?', opts:['Найти его старый хэш в git reflog и откатиться к нему','Никак, он потерян навсегда','Через git status'], ans:0, exp:'git reflog хранит все перемещения HEAD — оттуда можно вернуть любой потерянный коммит!' },
-      { id:7, cat:'git', tag:'Продвинутый Git', q:'Зачем нужна команда git stash?', opts:['Временно спрятать незакоммиченные правки, чтобы чисто переключиться на другую ветку','Удалить файл из .gitignore','Склеить 3 коммита'], ans:0, exp:'git stash push прячет правки в «карман», а git stash pop возвращает их обратно.' },
-      { id:8, cat:'js', tag:'JS 2 • Вопрос 3', q:'Чем параметр функции отличается от аргумента?', opts:['Параметр — имя переменной в объявлении function f(a), аргумент — реальное значение при вызове f(5)','Аргумент пишется только в стрелочных функциях','Это синонимы'], ans:0, exp:'Прямой контрольный вопрос №3 из ЛР JS №2!' },
-      { id:9, cat:'js', tag:'JS 2 • Вопрос 4', q:'В чём разница между console.log() и return внутри функции?', opts:['console.log только печатает в консоль (возвращая undefined), а return отдаёт результат в программу','return печатает красным цветом','console.log останавливает функцию'], ans:0, exp:'Если функция не делает return, сохранить её результат в переменную не получится (будет undefined).' },
-      { id:10, cat:'js', tag:'JS 2 • Вопрос 10', q:'Чем push()/pop() отличаются от unshift()/shift()?', opts:['push/pop добавляют и удаляют в КОНЦЕ массива, unshift/shift — в НАЧАЛЕ','unshift сортирует массив','pop удаляет первый элемент'], ans:0, exp:'Контрольные вопросы №10–11 из ЛР JS №2.' },
-      { id:11, cat:'js', tag:'JS 2 • Вопрос 6.2', q:'Почему свойства объекта, объявленного через const student = {...}, МОЖНО менять?', opts:['const запрещает переприсвоить саму переменную на другой объект, но поля внутри менять можно','const в JS работает только для чисел','Это баг браузера'], ans:0, exp:'В JS const фиксирует ссылку в переменной, а содержимое объекта/массива остаётся изменяемым!' },
-      { id:12, cat:'js', tag:'JS 2 • Вопрос 14', q:'Когда к свойству объекта нужно обращаться через квадратные скобки student[prop], а не через точку?', opts:['Когда имя свойства хранится в переменной (динамический доступ) или содержит пробелы','Всегда только через скобки','Только для чисел'], ans:0, exp:'student.prop искал бы буквально ключ "prop", а student[prop] подставляет значение переменной prop (например "name").' },
-      { id:13, cat:'js', tag:'JS 2 • Вопрос 17', q:'На что ссылается ключевое слово this внутри метода student.sayHello()?', opts:['На сам объект student, у которого вызвали этот метод','На глобальный массив','На название функции'], ans:0, exp:'this.name внутри student.sayHello() берёт свойство name именно у объекта student.' },
-      { id:14, cat:'js', tag:'JS 3 • Вопрос 5–7', q:'Что делают document.getElementById() и array.join(", ") в ЛР JS №3?', opts:['Находит HTML-элемент в DOM по id; склеивает массив оценок в одну строку через запятую','Создают новый файл на диске','Подключают Bootstrap'], ans:0, exp:'Прямые вопросы №5 и №7 из ЛР JS №3: tbody = document.getElementById("studentsTableBody") и grades.join(", ").' },
-      { id:15, cat:'js', tag:'JS 3 • Вопрос 10', q:'Почему веб-приложение из ЛР JS №3 запускается в браузере, а не командой node app.js?', opts:['Потому что в Node.js нет браузерного DOM (объекта document) и HTML-страницы','Node.js не поддерживает массивы','Bootstrap запрещает Node.js'], ans:0, exp:'Контрольный вопрос №10 из ЛР JS №3 — самый частый на защите!' }
-    ];
-
-    function renderQuiz() {
-      const items = state.quizFilter === 'all' ? QUIZ : QUIZ.filter(x => x.cat === state.quizFilter);
-      let score = 0; QUIZ.forEach(it => { if (state.quizAns[it.id] === it.ans) score++; });
-      document.getElementById('qScore').textContent = `${score} / ${QUIZ.length}`;
-      const list = document.getElementById('quizList');
-      list.innerHTML = items.map(it => {
-        const ch = state.quizAns[it.id];
-        const opts = it.opts.map((o, oi) => {
-          let cls = 'quiz-opt';
-          if (ch !== undefined) cls += oi === it.ans ? ' correct' : (oi === ch ? ' wrong' : ' dim');
-          return `<button class="${cls}" data-id="${it.id}" data-o="${oi}">${o}</button>`;
-        }).join('');
-        const exp = ch !== undefined ? `<div class="quiz-exp">${ch===it.ans?'✓ Верно! ':'✗ Не совсем. '}${it.exp}</div>` : '';
-        return `<div class="quiz-card"><span class="quiz-tag">${it.tag}</span><div class="quiz-q">${it.q}</div>${opts}${exp}</div>`;
-      }).join('');
-      list.querySelectorAll('button').forEach(b => { b.onclick = () => { state.quizAns[Number(b.dataset.id)] = Number(b.dataset.o); saveState(); renderQuiz(); }; });
-    }
-    document.getElementById('qReset').onclick = () => { state.quizAns = {}; saveState(); renderQuiz(); };
-
-    applyTheme();
-    selectLab('lapa');
-  </script>
+document.getElementById('quizFilter').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  document.querySelectorAll('#quizFilter .chip').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  currentCat = b.dataset.cat;
+  renderQuiz();
+});
+document.getElementById('reshuffleBtn').onclick = renderQuiz;
+renderQuiz();
+</script>
 </body>
 </html>
